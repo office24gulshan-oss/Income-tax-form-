@@ -1,0 +1,2442 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <!-- Always open in desktop-like view (fixed viewport) -->
+  <meta name="viewport" content="width=1100, initial-scale=1, maximum-scale=1, user-scalable=yes" />
+  <title>Declaration of Income and Deductions for the Purpose of TDS </title>
+
+  <style>
+    
+    /* ===== OFFICIAL FORM LOOK (FONT + UNIFORM BOXES) ===== */
+    :root{
+      --form-font: "Times New Roman", Times, serif;
+      --ui-font: "Times New Roman", Times, serif;
+      --field-h: 26px;
+      --field-pad-y: 3px;
+      --field-pad-x: 6px;
+      --field-radius: 6px;
+      --field-border: #b9bfd8;
+      --field-bg: #fff;
+      --label-font: 8.6pt;
+      --text-font: 9.0pt;
+      --amount-w: 100px;
+    }
+    body{ font-family: var(--form-font); }
+    .hdrTitle, .act1961, .fyItem, .secLabel, th, .labelCell, .radioGroup{ font-family: var(--ui-font); }
+
+    /* Uniform height + typography for all inputs/selects */
+    input[type="text"], input[type="number"], select{
+      height: var(--field-h);
+      padding: var(--field-pad-y) var(--field-pad-x);
+      border: 1px solid var(--field-border);
+      border-radius: var(--field-radius);
+      font-size: var(--text-font);
+      font-weight: 700;
+      background: var(--field-bg);
+      box-sizing: border-box;
+      line-height: 1.1;
+    }
+    input[type="number"]{ text-align:right; font-variant-numeric: tabular-nums; }
+    .labelCell{ font-size: var(--label-font); }
+
+    /* Keep amount boxes equal width everywhere */
+    #oldView table input[type="number"],
+    #newView table input[type="number"]{
+      width: var(--amount-w);
+      height: var(--field-h);
+      max-width: var(--amount-w);
+      display:block;
+      margin-left:auto;
+      margin-right:0;
+    }
+    .miniRow input{ width: var(--amount-w); }
+    .cgBox{ width: var(--amount-w) !important; max-width: var(--amount-w) !important; }
+
+    
+    /* Computed badges: EXACTLY same size + perfect alignment with amount inputs */
+    .empTable td, .empTable th, #oldView td, #oldView th, #newView td, #newView th{
+      vertical-align: middle !important;
+    }
+    .empTable input, #oldView input, #newView input{ margin:0 !important; }
+
+    .computed.badge{
+      width: var(--amount-w);
+      max-width: var(--amount-w);
+      height: var(--field-h);
+      padding: 0 var(--field-pad-x);
+      border-radius: var(--field-radius);
+      border: 1px solid var(--field-border);
+      background: #fff;
+      font-weight: 800;
+      font-size: 8.6pt;
+      box-sizing: border-box;
+      display: inline-flex;
+      align-items: center;
+      justify-content: flex-end;
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+    }
+
+    /* NEW regime: same alignment, slightly shorter height */
+    #newView .computed.badge{
+      height: 24px;
+      font-size: 8.2pt;
+      padding: 0 5px;
+    }
+/* New regime compact: keep same box height but smaller font */
+    #newView input[type="text"],
+    #newView input[type="number"],
+    #newView select{
+      height: 24px;
+      font-size: 8.2pt;
+      padding: 2px 5px;
+    }
+
+/* =========================
+       A4 + ONE PAGE (PRINT)
+       ========================= */
+    /* A4 print margins (kept compact for 1-page fit) */
+    @page { size: A4 portrait; margin: 0.10cm; }
+    html, body { height: 100%; }
+    body{
+      margin:0;
+      background:#f4f6fb;
+      font-family: 'Times New Roman', Times, serif;
+      color:#111;
+    }
+
+    /* Desktop-only sheet container sized like A4 */
+    .page {
+      width: 210mm;
+      min-height: 297mm;
+      margin: 10px auto;
+      background:#fff;
+      border: 1px solid #e2e6f3;
+      box-shadow: 0 10px 26px rgba(0,0,0,.08);
+      border-radius: 10px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Keep content compact to fit one page */
+    .wrap { padding: 7mm 4mm 4mm; }
+
+    /* Black & white but attractive (print friendly) */
+    .hairline { border-top: 1px solid #dfe3f1; margin: 6px 0; }
+    .mono { font-variant-numeric: tabular-nums; }
+
+    /* Header */
+    .hdrTitle{
+  text-align:center;
+  font-family: "Arial Black", Impact, Arial, sans-serif;
+  font-weight: 900;
+  font-size: 12.6pt;
+  letter-spacing: .8px;
+  margin: 0;
+  padding-bottom: 4px;
+  text-transform: uppercase;
+  color:#000;
+  border-bottom: 2px solid #000;
+}
+    .hdrRow {
+      display:flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      margin-top: 2px;
+      gap: 6px;
+    }
+    .act1961 {
+      font-size: 9.5pt;
+      font-weight: 700;
+      letter-spacing: .2px;
+      text-transform: uppercase;
+      opacity: .9;
+      white-space: nowrap;
+    }
+
+    .fyLine {
+      display:flex;
+      gap: 10px;
+      align-items:center;
+      justify-content: space-between;
+      margin-top: 5px;
+      padding: 6px 8px;
+      border: 1px solid #dfe3f1;
+      border-radius: 8px;
+      background: #fafbff;
+    }
+    .fyItem {
+      display:flex;
+      align-items:center;
+      gap: 6px;
+      font-size: 9pt;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: .2px;
+      white-space: nowrap;
+    }
+    .fyItem input {
+      width: 120px;
+      height: var(--field-h);
+      padding: var(--field-pad-y) var(--field-pad-x);
+      border: 1px solid var(--field-border);
+      border-radius: var(--field-radius);
+      font-size: var(--text-font);
+      font-weight: 700;
+      background:#fff;
+    }
+    .fyItem .w120 { width: 120px; }
+
+    /* Grid / Excel-like tables */
+    table{
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      font-size: 8.0pt;
+    }
+    th, td{
+      border: 1px solid #dfe3f1;
+      padding: 4px 6px;
+      vertical-align: top;
+    }
+    th{
+      background:#f0f3ff;
+      text-transform: uppercase;
+      letter-spacing: .2px;
+      font-weight: 900;
+      font-size: 8.2pt;
+    }
+    .secLabel{
+      margin: 6px 0 4px;
+      font-weight: 900;
+      font-size: 9.2pt;
+      text-transform: uppercase;
+      letter-spacing: .2px;
+    }
+
+    /* Inputs inside cells */
+    input[type="text"], input[type="number"], select {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 4px 6px;
+      border: 1px solid #cfd5ee;
+      border-radius: 7px;
+      font-size: 8.0pt;
+      background:#fff;
+      font-weight: 800;
+    }
+    input[type="number"] { text-align: right; }
+    .cellFocus {
+      transition: box-shadow .12s ease, border-color .12s ease;
+    }
+    .cellFocus:focus{
+      outline:none;
+      border-color: #111;
+      box-shadow: 0 0 0 2px rgba(0,0,0,.10);
+    }
+
+    /* Employee block: 2 columns per row */
+    .empTable td { padding: 4px 6px; }
+    .labelCell{
+      width: 22%;
+      font-weight: 900;
+      text-transform: uppercase;
+      font-size: 8.2pt;
+      background:#fafbff;
+      letter-spacing: .2px;
+    }
+    .valCell{ width: 28%; }
+
+    /* Age + Regime in same line */
+    .ageRegLine{
+      display:flex;
+      gap: 8px;
+      align-items: stretch;
+      margin-top: 6px;
+    }
+    .ageRegBox{
+      flex: 1;
+      border: 1px solid #dfe3f1;
+      border-radius: 8px;
+      padding: 6px 8px;
+      background:#fafbff;
+      display:flex;
+      align-items:center;
+      justify-content: space-between;
+      gap: 8px;
+      min-width: 0;
+    }
+    .ageRegBox .left {
+      font-weight: 900;
+      font-size: 9pt;
+      text-transform: uppercase;
+      letter-spacing: .2px;
+      white-space: nowrap;
+    }
+    .ageRegBox .right{
+      display:flex;
+      gap: 6px;
+      align-items:center;
+      min-width: 0;
+      flex: 1;
+      justify-content: flex-end;
+    }
+    .radioGroup{
+      display:flex;
+      gap: 10px;
+      align-items:center;
+      font-weight: 900;
+      font-size: 9pt;
+      text-transform: uppercase;
+      letter-spacing: .2px;
+      white-space: nowrap;
+    }
+    .radioGroup label{
+      display:flex;
+      gap: 6px;
+      align-items:center;
+      cursor:pointer;
+    }
+    .radioGroup input{ width: auto; }
+
+    /* Old/New views */
+    .view { display:none; }
+    .view.active { display:block; }
+
+    /* Compact multi-column deduction grids */
+    .grid3{
+      display:grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .miniCard{
+      border: 1px solid #dfe3f1;
+      border-radius: 8px;
+      background:#fafbff;
+      padding: 6px;
+    }
+    .miniRow{
+      display:flex;
+      gap: 6px;
+      align-items:center;
+      margin-top: 4px;
+    }
+    .miniRow .lbl{
+      flex: 1;
+      font-size: 8.2pt;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: .2px;
+      color:#111;
+      opacity:.92;
+    }
+    .miniRow input{ width: 98px; }
+
+    /* Totals/Computed cells */
+    .computed{
+      background:#fff;
+      font-weight: 900;
+      text-align: right;
+    }
+    .computed.badge{
+      border-radius: 7px;
+      padding: 4px 6px;
+      border: 1px solid #cfd5ee;
+      background:#fff;
+      display:inline-block;
+      min-width: 110px;
+    }
+    .muted { color:#333; opacity:.8; font-weight: 700; font-size: 8.2pt; }
+
+    /* Bottom area month split */
+    .months{
+      display:grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    /* ===== Buttons moved to END ===== */
+    .footerActions{
+      margin-top: 0.4cm;
+      border-top: 1px solid #dfe3f1;
+      padding-top: 0.4cm;
+      display:flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .btnBar{
+      display:flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items:center;
+    }
+    button{
+      border: 1px solid #dfe3f1;
+      background:#111;
+      color:#fff;
+      font-weight: 800;
+      padding: 6px 9px;
+      border-radius: 9px;
+      cursor:pointer;
+      font-size: 9pt;
+      letter-spacing: .2px;
+    }
+    button.secondary { background:#fff; color:#111; }
+    button:active { transform: translateY(1px); }
+
+    /* Blink credit (screen only) */
+    .creditBlink{
+      font-size: 9pt;
+      font-weight: 900;
+      letter-spacing: .2px;
+      text-transform: uppercase;
+      white-space: nowrap;
+      opacity: .85;
+      animation: blink 1s steps(2, start) infinite;
+    }
+    @keyframes blink{
+      to { visibility: hidden; }
+    }
+
+    /* Print rules */
+    @media print {
+      body{ background:#fff; }
+      .page{
+        margin:0;
+        border:none;
+        box-shadow:none;
+        border-radius:0;
+        width: 210mm;
+        min-height: 297mm;
+        overflow: hidden;
+      }
+      .footerActions{ display:none !important; } /* buttons + credit hidden in print */
+      input, select { border: 1px solid #999 !important; box-shadow:none !important; }
+      .fyLine, .ageRegBox, th, .labelCell, .miniCard{ background:#fff !important; }
+      .noPrint{ display:none !important; }
+    }
+
+
+
+/* ===== NEW REGIME ULTRA COMPACT FONT ===== */
+#newView table{
+  font-size: 7.2pt;
+}
+#newView th{
+  font-size: 7.0pt;
+  padding: 2px 4px;
+}
+#newView td{
+  font-size: 7.2pt;
+  padding: 2px 4px;
+  line-height: 1.05;
+}
+#newView .muted{
+  font-size: 7.0pt;
+}
+#newView .secLabel{
+  font-size: 8.0pt;
+}
+#newView input[type="text"],
+#newView input[type="number"],
+#newView select{
+  font-size: 7.2pt;
+  padding: 2px 4px;
+}
+#newView .computed.badge{
+  min-width: 88px;
+  padding: 2px 4px;
+}
+
+
+    /* ===== Slab breakup box (screen+print) ===== */
+    .slabBox{
+      margin-top:4px;
+      border:1px dashed #cfd5ee;
+      border-radius:8px;
+      padding:5px;
+      background:#fafbff;
+    }
+    .slabBox .title{
+      font-weight:900;
+      text-transform:uppercase;
+      letter-spacing:.2px;
+      font-size:7.4pt;
+      margin-bottom:4px;
+      opacity:.9;
+    }
+    .slabTable{
+      width:100%;
+      border-collapse:collapse;
+      table-layout:fixed;
+      font-size:7.4pt;
+    }
+    .slabTable th,.slabTable td{
+      border:1px solid #dfe3f1;
+      padding:2px 3px;
+      vertical-align:top;
+    }
+    .slabTable th{
+      background:#f0f3ff;
+      font-size:5.0pt;
+    }
+    .slabRight{ text-align:right; font-variant-numeric: tabular-nums; font-weight:900; }
+
+    .slabBox{ margin-top:4px; padding:5px; }
+    .slabTable{ font-size:7.4pt; }
+    .slabTable th{ font-size:5.0pt; }
+    .slabTable th,.slabTable td{ padding:2px 4px; }
+
+
+/* 3-per-row employee header layout (tight labels, wide inputs) */
+.empTable.empTable3 td{ padding:2px 4px; }
+.empTable.empTable3 .labelCell{ width:8%; font-size:9.2px; white-space:nowrap; padding-right:3px; }
+.empTable.empTable3 .valCell{ width:25%; padding-left:3px; }
+.empTable.empTable3 .valCell input{ font-size: 9.6pt; padding: 3px 6px; height: var(--field-h); }
+@media print{
+  .empTable.empTable3 td{ padding:2px 3px; }
+  .empTable.empTable3 .labelCell{ font-size:8.6px; }
+  .empTable.empTable3 .valCell input{ font-size:10.0px; padding:2px 4px; }
+}
+
+    /* ===== Click/Foucs Hindi Helper Toast ===== */
+    .helpToast{
+      position: fixed;
+      z-index: 99999;
+      max-width: 300px;
+      background: #111;
+      color: #fff;
+      padding: 8px 10px;
+      border-radius: 10px;
+      font-size: 10pt;
+      line-height: 1.35;
+      box-shadow: 0 10px 26px rgba(0,0,0,.25);
+      opacity: 0;
+      transform: translateY(6px);
+      transition: opacity .12s ease, transform .12s ease;
+      pointer-events: none;
+      letter-spacing: .1px;
+    }
+    .helpToast.show{
+      opacity: .96;
+      transform: translateY(0);
+    }
+    .helpToast .t{ font-weight: 900; margin-bottom: 4px; text-transform:none; }
+    .helpToast .s{ opacity: .92; font-weight: 700; }
+    .helpToast .k{ opacity:.85; font-weight: 800; font-size: 9.5pt; margin-top: 6px; }
+    input.frozen{
+      background:#f6f7fb !important;
+      border-color:#cfd5ee !important;
+      cursor: help;
+    }
+    .computed.badge{
+      cursor: help;
+    }
+
+/* Capital Gain boxes – compact, uniform, page-safe */
+.cgRow{display:flex;gap:6px;align-items:flex-start;margin-top:4px;}
+.cgCol{flex:1;min-width:0;}
+.cgBox{width:100%;max-width:95px;box-sizing:border-box;}
+.cgLbl{font-size:7.2pt;text-align:center;font-weight:800;line-height:1.05;margin-top:2px;}
+
+
+/* ===== UNIFORM AMOUNT BOXES (up to 99,99,999) ===== */
+#oldView table input[type="number"],
+#newView table input[type="number"]{
+  max-width: 95px;
+  width: 95px;
+  display:block;
+  margin-left:auto;
+  margin-right:0;
+}
+#oldView .computed.badge,
+#newView .computed.badge{
+  min-width: 70px;
+  padding: 1px 3px;
+  font-size: 7.0pt;
+}
+/* Keep multi-input stacks aligned */
+#oldView table td:nth-child(2) input[type="number"],
+#newView table td:nth-child(2) input[type="number"]{
+  margin-top: 3px;
+}
+/* Uniform computed badge height */
+.computed.badge{
+  line-height: 1.1;
+}
+
+/* ===== GLOBAL LINE HEIGHT 1 (SPACE FIX) ===== */
+table, table td, table th{
+  line-height: 0.5;
+}
+
+/* ===== OLD REGIME: MORE TABLE SPACE (READABILITY) ===== */
+#oldView table, #oldView table td, #oldView table th{
+  line-height: 1.12;
+}
+#oldView table td, #oldView table th{
+  padding-top: 5px;
+  padding-bottom: 5px;
+}
+#oldView .muted{ line-height: 1.25; }
+#oldView .computed.badge{ line-height: 1.2; }
+
+
+/* ===== SLAB FULL VISIBILITY FIX ===== */
+.slabBox{
+  page-break-inside: avoid;
+  break-inside: avoid;
+}
+.slabTable{
+  font-size: 7.4pt !important;
+  line-height: 1.1 !important;
+}
+.slabTable th,
+.slabTable td{
+  padding: 2px 4px !important;
+}
+
+/* ===== FORCE NEW REGIME TO 1 PAGE ===== */
+#newView .secLabel{
+  font-size: 7.6pt;
+  margin: 4px 0 3px;
+}
+#newView table{
+  margin-top: 2px;
+}
+#newView .slabBox .title{
+  font-size:5.0pt;
+  margin-bottom:3px;
+  letter-spacing:.15px;
+}
+
+
+/* ===== FORCE SUBTITLE TO 5PT (OVERRIDE ALL) ===== */
+.declarationSubtitle{
+  font-size: 10.0pt !important;
+  line-height: 1.05 !important;
+  margin: 2px 0 3px !important;
+  max-height: 2.1em !important;
+  overflow: hidden !important;
+}
+
+
+/* ===== USER ADJUSTMENT: Bigger amount & result fonts ===== */
+#oldView table input[type="number"],
+#newView table input[type="number"]{
+  font-size: 9.2pt !important;
+}
+
+#oldView .computed.badge,
+#newView .computed.badge{
+  font-size: 8.8pt !important;
+  font-weight: 900;
+}
+
+
+/* ===== TABLE SIZE COMPACT (USER REQUEST) ===== */
+table{
+  font-size: 7.2pt !important;
+}
+th, td{
+  padding: 2px 4px !important;
+}
+
+
+/* ===== ONE-LINE SPACE RECOVERY ===== */
+
+/* Reduce overall table line-height slightly */
+table, table td, table th{
+  line-height: 1.0 !important;
+}
+
+/* Reduce vertical padding a bit more */
+th, td{
+  padding-top: 1.5px !important;
+  padding-bottom: 1.5px !important;
+}
+
+/* Subtitle font smaller so full text fits */
+.declarationSubtitle{
+  font-size: 8.6pt !important;
+  line-height: 1.15 !important;
+  margin: 2px 0 4px !important;
+  max-height: none !important;
+}
+
+
+/* ===== COLUMN TIGHTENING + SPACE SAVE (PRINT FIX) ===== */
+#oldView table, #newView table{
+  table-layout: fixed !important;
+}
+#oldView th, #oldView td,
+#newView th, #newView td{
+  padding-left: 3px !important;
+  padding-right: 3px !important;
+}
+
+/* Signature block: pull up a bit so it doesn't jump to page 2 */
+#oldView table[style*="margin-top:8px"],
+#newView table[style*="margin-top:8px"]{
+  margin-top: 4px !important;
+}
+.hairline{ margin: 4px 0 !important; }
+
+
+/* ===== FINAL MICRO TIGHTEN (LAST 0.5 LINE) ===== */
+#oldView td, #newView td{
+  padding-top: 1px !important;
+  padding-bottom: 1px !important;
+}
+.secLabel{
+  margin: 3px 0 2px !important;
+}
+/* Self declaration spacing */
+.lblSelfDecl{ margin-top: 3px !important; }
+
+
+/* ===== FIX: RESULT COLUMN BOX OUTSIDE TABLE (CONTAIN) ===== */
+#oldView td, #newView td{ overflow: hidden !important; }
+
+/* Keep amount inputs inside column width */
+#oldView table input[type="number"],
+#newView table input[type="number"]{
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+}
+
+/* Keep result badges inside column width */
+#oldView .computed.badge,
+#newView .computed.badge{
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  box-sizing: border-box !important;
+}
+
+
+/* ===== AUTHOR WATERMARK (SCREEN ONLY) ===== */
+@media screen{
+  body::after{
+    content:"Designed by Gulshan Thakur";
+    position:fixed;
+    right:10px;
+    bottom:10px;
+    font-size:10px;
+    font-weight:800;
+    letter-spacing:.4px;
+    opacity:.12;
+    pointer-events:none;
+    z-index:9998;
+    text-transform:uppercase;
+  }
+}
+
+</style>
+</head>
+
+<body>
+  <div class="page">
+    <div class="wrap">
+
+      <!-- ===== Header ===== -->
+      <h1 class="hdrTitle" id="lblTitle">
+DECLARATION OF INCOME AND DEDUCTIONS FOR THE PURPOSE OF TDS </h1>
+<p class="declarationSubtitle" style="
+  text-align:center;
+  font-size:9.5pt;
+  
+  margin:4px 0 6px;
+  line-height:1.3;
+">
+This declaration is submitted by the employee to the employer for the purpose of
+estimating taxable income and deduction of tax at source under Section 192 of
+the Income-tax Act, 1961. The actual tax liability shall be determined at the time
+of filing the Income-tax Return.
+</p>
+
+
+      <div class="fyLine">
+        <div class="fyItem"><span id="lblYearEnding">YEAR ENDING:</span>
+          <input id="yearEnding" class="cellFocus" type="text" value="31-03-2026" />
+        </div>
+        <div class="fyItem"><span id="lblFinancialYear">FINANCIAL YEAR:</span>
+          <input id="financialYear" class="cellFocus w120" type="text" value="2025-26" />
+        </div>
+        <div class="fyItem"><span id="lblAssessmentYear">ASSESSMENT YEAR:</span>
+          <input id="assessmentYear" class="cellFocus w120" type="text" value="2026-27" />
+        </div>
+      </div>
+
+      <!-- ===== Employee basic details (prefilled, editable) ===== -->
+      <div class="secLabel"><span id="lblEmployeeDetails">Employee Details</span></div>
+      <table class="empTable empTable3">
+        <colgroup>
+          <col style="width:11%"><col style="width:22%">
+          <col style="width:11%"><col style="width:22%">
+          <col style="width:11%"><col style="width:23%">
+        </colgroup>
+        <tr>
+          <td class="labelCell" id="lblName">NAME</td>
+          <td class="valCell"><input class="cellFocus" id="empName" type="text" value=" " /></td>
+          <td class="labelCell" id="lblDesignation">DESIGNATION</td>
+          <td class="valCell"><input class="cellFocus" id="empDesig" type="text" value=" " /></td>
+          <td class="labelCell" id="lblPan">PAN</td>
+          <td class="valCell"><input class="cellFocus" id="panNo" type="text" value=" " /></td>
+        </tr>
+        <tr>
+          <td class="labelCell" id="lblEmpCode">EMP CODE</td>
+          <td class="valCell"><input class="cellFocus" id="empCode" type="text" value=" " /></td>
+          <td class="labelCell" id="lblAadhar">AADHAAR</td>
+          <td class="valCell"><input class="cellFocus" id="aadharNo" type="text" value=" " /></td>
+          <td class="labelCell" id="lblOffice">OFFICE</td>
+          <td class="valCell"><input class="cellFocus" id="officeName" type="text" value=" " /></td>
+        </tr>
+      </table>
+
+      <!-- ===== Age + Regime (same line) + Disability Status toggle ===== -->
+      <div class="ageRegLine noPrint">
+        <div class="ageRegBox">
+          <div class="left" id="lblAge">AGE GROUP (SELECT)</div>
+          <div class="right">
+            <select id="ageGroup" class="cellFocus" style="max-width: 270px;">
+              <option value="normal" selected>&lt; 60</option>
+              <option value="senior">60+</option>
+              <option value="super">80+</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="ageRegBox">
+          <div class="left" id="lblRegime">SELECT REGIME</div>
+          <div class="right">
+            <div class="radioGroup">
+              <label><input type="radio" name="regime" value="old" id="rOld"><span id="lblOldRadio">OLD</span></label>
+              <label><input type="radio" name="regime" value="new" id="rNew" checked><span id="lblNewRadio">NEW</span></label>
+            </div>
+          </div>
+        </div>
+
+        <div class="ageRegBox">
+          <div class="left">DISABILITY STATUS (PwD)</div>
+          <div class="right">
+            <select id="isHandicapped" class="cellFocus" style="max-width: 160px;">
+              <option value="no" selected>NO</option>
+              <option value="yes">YES</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="hairline"></div>
+
+      <!-- =========================
+           OLD REGIME VIEW
+           ========================= -->
+      <div id="oldView" class="view">
+
+        <div class="secLabel"><span id="lblOldRegime">OLD REGIME (LIVE CALCULATION)</span></div>
+
+        <table>
+          <colgroup>
+            <col style="width:75%"><col style="width:13%"><col style="width:12%">
+          </colgroup>
+          <thead>
+            <tr>
+              <th>PARTICULARS</th>
+              <th class="mono" id="lblAmount">AMOUNT (₹)</th>
+              <th class="mono" id="lblResult">RESULT</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><b>1. INCOMES</b><br>
+                (a) PAY+ADA+DA+CCA+HRA<br>
+                (b) ARREARS OF PAY<br>
+                (c) ENCASHMENT OF LEAVE<br>
+                (d) OTHER PERQUISITES<br>
+                <span class="muted">TOTAL (1) = (a+b+c+d)</span><br>
+                <span class="muted">LESS STANDARD DEDUCTION</span>
+              </td>
+              <td>
+                <input id="old_a" class="cellFocus" type="number" value="0">
+                <input id="old_b" class="cellFocus" type="number" value="0" style="margin-top:4px;">
+                <input id="old_c" class="cellFocus" type="number" value="0" style="margin-top:4px;">
+                <input id="old_d" class="cellFocus" type="number" value="0" style="margin-top:4px;">
+                <input id="old_std" class="cellFocus" type="number" value="50000" style="margin-top:6px;">
+              </td>
+              <td class="mono">
+                <div class="computed badge" id="old_total1">₹0</div>
+                <div style="height:6px;"></div>
+                <div class="computed badge" id="old_total1_after_std">₹0</div>
+              </td>
+            </tr>
+
+            <tr>
+              <td><b>2. HOUSE RENT ALLOWANCE (HRA) EXEMPTION</b> (Attach Photocopy)<br>
+                (a) HRA RECEIVED<br>
+                (b) RENT PAID IN EXCESS OF 10% OF SALARY + DA<br>
+                (c) 40% / 50% OF SALARY + DA <span class="muted">(Rural/Urban = 40% • Metro = 50%)</span><br>
+                <span class="muted">DEDUCTION, WHICHEVER IS LESS = (2)</span>
+              </td>
+              <td>
+                <input id="old_hra_a" class="cellFocus" type="number" value="0">
+                <input id="old_hra_b" class="cellFocus" type="number" value="0" style="margin-top:4px;">
+                <select id="old_hra_city" class="cellFocus" style="margin-top:4px; height:28px; padding:2px 6px;">
+                  <option value="rural" selected>Rural (Non-Metro – 40%)</option>
+                  <option value="urban">Urban (Non-Metro – 40%)</option>
+                  <option value="metro">Metro (JABALPUR/BHOPAL/INDORE/UJJAIN – 50%)</option>
+                </select>
+                <input id="old_hra_c" class="cellFocus" type="number" value="0" style="margin-top:4px;">
+              </td>
+              <td class="mono"><div class="computed badge" id="old_hra_min2">₹0</div></td>
+            </tr>
+
+            <tr>
+              <td><b>3. TAXABLE GROSS SALARY</b> = (1 - 2) <span class="muted">(3)</span></td>
+              <td><input class="cellFocus" type="number" value="0" disabled></td>
+              <td class="mono"><div class="computed badge" id="old_3">₹0</div></td>
+            </tr>
+
+            <tr>
+              <td><b>4. PROFESSIONAL TAX DEDUCTION</b> <span class="muted">(4)</span><br>
+                <span class="muted">If DISABILITY STATUS (PwD) = YES → Professional Tax = 0</span>
+              </td>
+              <td><input id="old_profTax" class="cellFocus" type="number" value="2500"></td>
+              <td class="mono"><div class="computed badge" id="old_4">₹0</div></td>
+            </tr>
+
+            <tr>
+              <td><b>5. TAXABLE SALARY</b> = (3 - 4) <span class="muted">(5)</span></td>
+              <td><input class="cellFocus" type="number" value="0" disabled></td>
+              <td class="mono"><div class="computed badge" id="old_5">₹0</div></td>
+            </tr>
+
+            <tr>
+              <td><b>6. TAXABLE INCOME FROM HOUSE PROPERTY</b> <span class="muted">(6)</span></td>
+              <td><input id="old_houseProp" class="cellFocus" type="number" value="0"></td>
+              <td class="mono"><div class="computed badge" id="old_6">₹0</div></td>
+            </tr>
+
+            <tr>
+              <td><b>7. CAPITAL GAINS</b><br>(a) SHORT TERM <span class="muted">(7a)</span> &nbsp;&nbsp; (b) LONG TERM <span class="muted">(7b)</span></td>
+              <td>
+                <div style="margin-bottom:6px;">
+                  <input id="old_stcg" class="cellFocus cgBox" type="number" value="0">
+                  <div class="cgLbl">Short Term Capital Gain (STCG)</div>
+                </div>
+                <div>
+                  <input id="old_ltcg" class="cellFocus cgBox" type="number" value="0">
+                  <div class="cgLbl">Long Term Capital Gain (LTCG)</div>
+                </div>
+</td>
+              <td class="mono">
+                <div class="computed badge" id="old_7a">₹0</div>
+                <div style="height:6px;"></div>
+                <div class="computed badge" id="old_7b">₹0</div>
+              </td>
+            </tr>
+
+            <tr>
+              <td><b>8. INCOME FROM OTHER SOURCES</b> (SB/FD/Other Interest) <span class="muted">(8)</span></td>
+              <td><input id="old_otherSrc" class="cellFocus" type="number" value="0"></td>
+              <td class="mono"><div class="computed badge" id="old_8">₹0</div></td>
+            </tr>
+
+            <tr>
+              <td><b>9. TOTAL TAXABLE INCOME (SUM)</b> = (5+6+7a+7b+8) <span class="muted">(9)</span></td>
+              <td><input class="cellFocus" type="number" value="0" disabled></td>
+              <td class="mono"><div class="computed badge" id="old_9">₹0</div></td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- Deductions compact (fit A4) -->
+        <div class="secLabel"><span id="lblDeductions">DEDUCTIONS (COMPACT)</span></div>
+
+        <div class="grid3">
+          <div class="miniCard">
+            <div class="muted"><b>10.</b> HOUSE LOAN DEDUCTION u/s 24(b) (MAX 200000)</div>
+            <div class="miniRow">
+              <div class="lbl">INTEREST (10)</div>
+              <input id="old_10_in" class="cellFocus" type="number" value="0">
+            </div>
+            <div class="miniRow">
+              <div class="lbl">APPLIED (10)</div>
+              <input id="old_10_out" class="cellFocus" type="number" value="0" disabled>
+            </div>
+          </div>
+
+          <div class="miniCard">
+            <div class="muted"><b>11.</b> 80C ITEMS (a–q) + 80CCC + 80CCD (TOTAL 11)</div>
+            <div class="miniRow"><div class="lbl">80C TOTAL (11)</div><input id="old_11_total" class="cellFocus" type="number" value="0" disabled></div>
+            <div class="miniRow"><div class="lbl">EDIT ITEMS BELOW</div><div class="muted" style="text-align:right;">(live)</div></div>
+            <div class="miniRow"><div class="lbl">A: GPF/EPF</div><input id="c_a" class="cellFocus" type="number" value="0"></div>
+            <div class="miniRow"><div class="lbl">B: GIS/FBF</div><input id="c_b" class="cellFocus" type="number" value="0"></div>
+            <div class="miniRow"><div class="lbl">D: LIC</div><input id="c_d" class="cellFocus" type="number" value="0"></div>
+            <div class="miniRow"><div class="lbl">E: TUITION</div><input id="c_e" class="cellFocus" type="number" value="0"></div>
+            <div class="miniRow"><div class="lbl">G: PPF</div><input id="c_g" class="cellFocus" type="number" value="0"></div>
+            <div class="miniRow"><div class="lbl">N: FD 5Y+</div><input id="c_n" class="cellFocus" type="number" value="0"></div>
+            <div class="miniRow"><div class="lbl">Q: OTHERS</div><input id="c_q" class="cellFocus" type="number" value="0"></div>
+            <div class="miniRow"><div class="lbl">80CCC</div><input id="c_80ccc" class="cellFocus" type="number" value="0"></div>
+            <div class="miniRow"><div class="lbl">80CCD (NPS)</div><input id="c_80ccd" class="cellFocus" type="number" value="0"></div>
+          </div>
+
+          <div class="miniCard">
+            <div class="muted"><b>12.</b> 80CCE = MIN(11, 150000) (12)</div>
+            <div class="miniRow"><div class="lbl">80CCE (12)</div><input id="old_12" class="cellFocus" type="number" value="0" disabled></div>
+
+            <div class="muted" style="margin-top:6px;"><b>14.</b> OTHER DEDUCTIONS (TOTAL 14)</div>
+            <div class="miniRow"><div class="lbl">80CCD(1B) (MAX 50000)</div><input id="d_80ccd1b" class="cellFocus" type="number" value="0"></div>
+            <div class="miniRow"><div class="lbl">80D</div><input id="d_80d" class="cellFocus" type="number" value="0"></div>
+            <div class="miniRow"><div class="lbl">80DD</div><input id="d_80dd" class="cellFocus" type="number" value="0"></div>
+            <div class="miniRow"><div class="lbl">80DDB</div><input id="d_80ddb" class="cellFocus" type="number" value="0"></div>
+            <div class="miniRow"><div class="lbl">80E</div><input id="d_80e" class="cellFocus" type="number" value="0"></div>
+            <div class="miniRow"><div class="lbl">80G</div><input id="d_80g" class="cellFocus" type="number" value="0"></div>
+            <div class="miniRow"><div class="lbl">80GG</div><input id="d_80gg" class="cellFocus" type="number" value="0"></div>
+            <div class="miniRow"><div class="lbl">80U</div><input id="d_80u" class="cellFocus" type="number" value="0"></div>
+            <div class="miniRow"><div class="lbl">80TTA (MAX 10000)</div><input id="d_80tta" class="cellFocus" type="number" value="0"></div>
+            <div class="miniRow"><div class="lbl">80TTB (MAX 50000)</div><input id="d_80ttb" class="cellFocus" type="number" value="0"></div>
+            <div class="miniRow"><div class="lbl">OTHER DED.</div><input id="d_other" class="cellFocus" type="number" value="0"></div>
+            <div class="miniRow"><div class="lbl">TOTAL (14)</div><input id="old_14" class="cellFocus" type="number" value="0" disabled></div>
+          </div>
+        </div>
+
+        <table style="margin-top:6px;">
+          <colgroup>
+            <col style="width:75%"><col style="width:13%"><col style="width:12%">
+          </colgroup>
+          <tbody>
+            <tr>
+              <td><b>13.</b> RELIEF UNDER SECTION 24(b) AND SECTION 80CCE (Total of Items 10 and 12)</td>
+              <td><input class="cellFocus" type="number" value="0" disabled></td>
+              <td class="mono"><div class="computed badge" id="old_13">₹0</div></td>
+            </tr>
+            <tr>
+              <td><b>15.</b> TOTAL DEDUCTIONS UNDER SECTION 24(b) AND SECTION 80 (Items 13 + 14)</td>
+              <td><input class="cellFocus" type="number" value="0" disabled></td>
+              <td class="mono"><div class="computed badge" id="old_15">₹0</div></td>
+            </tr>
+            <tr>
+              <td><b>16.</b> NET TAXABLE INCOME (Item 9 – Item 15)</td>
+              <td><input class="cellFocus" type="number" value="0" disabled></td>
+              <td class="mono"><div class="computed badge" id="old_16">₹0</div></td>
+            </tr>
+            <tr>
+              <td><b>17.</b> NET TAXABLE INCOME (Rounded off to the nearest ₹10)</td>
+              <td><input class="cellFocus" type="number" value="0" disabled></td>
+              <td class="mono"><div class="computed badge" id="old_17">₹0</div></td>
+            </tr>
+            <tr>
+              <td><b>18.</b> NET AGRICULTURAL INCOME (For rate purposes only)</td>
+              <td><input id="old_agri" class="cellFocus" type="number" value="0"></td>
+              <td class="mono"><div class="computed badge" id="old_18">₹0</div></td>
+            </tr>
+            <tr>
+              <td><b>19.</b> TOTAL AMOUNT FOR TAX DEDUCTION (Items 17 + 18)</td>
+              <td><input class="cellFocus" type="number" value="0" disabled></td>
+              <td class="mono"><div class="computed badge" id="old_19">₹0</div></td>
+            </tr>
+
+            <tr>
+              <td><b>20.</b> INCOME TAX ON TAXABLE INCOME (Old Regime Slabs – Slab-wise)</td>
+              <td><input class="cellFocus" type="number" value="0" disabled></td>
+              <td class="mono">
+                <div class="computed badge" id="old_20">₹0</div>
+              </td>
+            </tr>
+
+            <tr>
+              <td colspan="3">
+                <div class="slabBox" aria-label="Old regime slab breakup">
+                  <div class="title">Old Regime Slab Calculation</div>
+                  <div class="muted" style="margin-bottom:4px;">Exemption limit auto by Age: <b id="old_exemption_txt">₹0</b></div>
+                  <table class="slabTable">
+                    <colgroup><col style="width:55%"><col style="width:22%"><col style="width:23%"></colgroup>
+                    <thead>
+                      <tr>
+                        <th>Slab</th>
+                        <th class="slabRight">Taxable in slab</th>
+                        <th class="slabRight">Tax</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td>0% up to exemption</td>
+                        <td class="slabRight" id="old_slab0_amt">₹0</td>
+                        <td class="slabRight">₹0</td>
+                      </tr>
+                      <tr>
+                        <td>5% on next ₹2,50,000</td>
+                        <td class="slabRight" id="old_slab5_amt">₹0</td>
+                        <td class="slabRight" id="old_slab5_tax">₹0</td>
+                      </tr>
+                      <tr>
+                        <td>20% on next ₹5,00,000</td>
+                        <td class="slabRight" id="old_slab20_amt">₹0</td>
+                        <td class="slabRight" id="old_slab20_tax">₹0</td>
+                      </tr>
+                      <tr>
+                        <td>30% on balance above</td>
+                        <td class="slabRight" id="old_slab30_amt">₹0</td>
+                        <td class="slabRight" id="old_slab30_tax">₹0</td>
+                      </tr>
+                      <tr>
+                        <td><b>Total (Before 87A & cess)</b></td>
+                        <td class="slabRight">—</td>
+                        <td class="slabRight" id="old_slab_total">₹0</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </td>
+            </tr>
+
+            <tr>
+              <td><b>21.</b> Rebate under Section 87A (Applicable where total income does not exceed ₹5,00,000)</td>
+              <td><input class="cellFocus" type="number" value="12500" disabled></td>
+              <td class="mono"><div class="computed badge" id="old_21">₹0</div></td>
+            </tr>
+
+            <tr>
+              <td><b>22.</b> Income Tax payable</td>
+              <td><input class="cellFocus" type="number" value="0" disabled></td>
+              <td class="mono"><div class="computed badge" id="old_22">₹0</div></td>
+            </tr>
+
+            <tr>
+              <td><b>23.</b> Health and Education Cess (4% of Item 22)</td>
+              <td><input class="cellFocus" type="number" value="0" disabled></td>
+              <td class="mono"><div class="computed badge" id="old_23">₹0</div></td>
+            </tr>
+
+            <tr>
+              <td><b>24.</b> Total Income Tax</td>
+              <td><input class="cellFocus" type="number" value="0" disabled></td>
+              <td class="mono"><div class="computed badge" id="old_24">₹0</div></td>
+            </tr>
+
+            <tr>
+              <td><b>25.</b> Relief u/s 89 (Arrear, Diff of Tax)</td>
+              <td><input id="old_relief89" class="cellFocus" type="number" value="0"></td>
+              <td class="mono"><div class="computed badge" id="old_25">₹0</div></td>
+            </tr>
+
+            <tr>
+              <td><b>26.</b> Net Income Tax Payable</td>
+              <td><input class="cellFocus" type="number" value="0" disabled></td>
+              <td class="mono"><div class="computed badge" id="old_26">₹0</div></td>
+            </tr>
+
+            <tr>
+              <td><b>27.</b> Tax Already Deducted</td>
+              <td><input id="old_already" class="cellFocus" type="number" value="0"></td>
+              <td class="mono"><div class="computed badge" id="old_27">₹0</div></td>
+            </tr>
+
+            <tr>
+              <td><b>28.</b> Balance Tax to be Deducted From Salary</td>
+              <td><input class="cellFocus" type="number" value="0" disabled></td>
+              <td class="mono"><div class="computed badge" id="old_28">₹0</div></td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="secLabel"><span class="lblMonthWise">MONTH WISE (AUTO SPLIT)</span> <span class="muted" id="old_month_range"></span></div>
+        <div class="months">
+          <div class="miniCard"><div class="muted"><span id="old_lbl_dec"></span></div><input id="old_m_dec" class="cellFocus" type="number" value="0"></div>
+          <div class="miniCard"><div class="muted"><span id="old_lbl_jan"></span></div><input id="old_m_jan" class="cellFocus" type="number" value="0"></div>
+          <div class="miniCard"><div class="muted"><span id="old_lbl_feb"></span></div><input id="old_m_feb" class="cellFocus" type="number" value="0"></div>
+          <div class="miniCard"><div class="muted"><span id="old_lbl_mar"></span></div><input id="old_m_mar" class="cellFocus" type="number" value="0"></div>
+        </div>
+
+        <div class="hairline"></div>
+        <div class="secLabel"><span class="lblSelfDecl">Self Declaration</span></div>
+        <div style="font-size:8.6pt; line-height:1.35; margin-top:3px;"><span id="selfDeclTextOld">I hereby declare that the information furnished above is true and correct to the best of my knowledge and belief. I undertake to submit supporting documents as and when required.</span></div>
+        <table style="margin-top:8px;">
+          <colgroup><col style="width:50%"><col style="width:50%"></colgroup>
+          <tr>
+            <td><b><span id="lblSignEmp">Signature of the Employee:</span></b> <span class="mono">__________________________</span></td>
+            <td style="text-align:right;"><b><span id="lblPlace2">Place:</span></b>
+              <input class="cellFocus" id="old_place" type="text" value="NARSINGHPUR" style="width:110px; display:inline-block;">
+              &nbsp;&nbsp;
+              <b><span id="lblDate2">Date:</span></b>
+              <input class="cellFocus" id="old_date" type="text" value="15-01-2026" style="width:110px; display:inline-block;">
+            </td>
+          </tr>
+        </table>
+
+      </div>
+
+      <!-- =========================
+           NEW REGIME VIEW
+           ========================= -->
+      <div id="newView" class="view active">
+
+        <div class="secLabel"><span id="lblNewRegime">NEW REGIME CALCULATION</span></div>
+<table>
+          <colgroup>
+            <col style="width:75%"><col style="width:13%"><col style="width:12%">
+          </colgroup>
+          <thead>
+            <tr>
+              <th id="lblParticulars">PARTICULARS</th>
+              <th class="mono" id="lblAmount">AMOUNT (₹)</th>
+              <th class="mono" id="lblResult">RESULT</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td id="lblAIncomes"><b>A. {Section 17} INCOMES </b><br>
+                (a) Section 17(1) PAY+ADA+DA+CCA+HRA<br>
+                (b) ARREARS OF PAY<br>
+                (c) ENCASHMENT OF LEAVE<br>
+                (d) Section 17(2) OTHER PERQUISITES<br>
+                <span class="muted">TOTAL = (a+b+c+d)</span><br>
+                <span class="muted">LESS STANDARD DEDUCTION (ONLY)</span>
+              </td>
+              <td>
+                <input id="new_a" class="cellFocus" type="number" value="0">
+                <input id="new_b" class="cellFocus" type="number" value="0" style="margin-top:4px;">
+                <input id="new_c" class="cellFocus" type="number" value="0" style="margin-top:4px;">
+                <input id="new_d" class="cellFocus" type="number" value="0" style="margin-top:4px;">
+                <input id="new_std" class="cellFocus" type="number" value="75000" style="margin-top:6px;">
+              </td>
+              <td class="mono">
+                <div class="computed badge" id="new_totalA">₹0</div>
+                <div style="height:6px;"></div>
+                <div class="computed badge" id="new_afterStd">₹0</div>
+              </td>
+            </tr>
+
+            
+            <tr>
+              <td class="subtle" id="lblBOther"><b>B.</b> OTHER INCOME HEADS (NEW REGIME)</td>
+              <td></td>
+              <td class="mono"><div class="computed badge" id="new_otherHeadsSum">₹0</div></td>
+            </tr>
+            <tr>
+              <td>Income from House Property <span class="muted">(New Regime: without home-loan interest deduction)</span></td>
+              <td><input id="new_houseProp" class="cellFocus" type="number" value="0"></td>
+              <td class="mono"><div class="computed badge" id="new_hpUsed">₹0</div></td>
+            </tr>
+            <tr>
+              <td>Income from Other Sources <span class="muted">(Interest only: SB/FD etc.)</span></td>
+              <td><input id="new_otherSrc" class="cellFocus" type="number" value="0"></td>
+              <td class="mono"><div class="computed badge" id="new_osUsed">₹0</div></td>
+            </tr>
+
+            <tr>
+              <td>Short term capital gain STCG (u/s 111A) <span class="muted">(20%)</span></td>
+              <td><input id="new_stcg" class="cellFocus" type="number" value="0"></td>
+              <td class="mono"><div class="computed badge" id="new_stcgTax">₹0</div></td>
+            </tr>
+
+            <tr>
+              <td>Long term capital gain LTCG (u/s 112A) <span class="muted">(₹1.25L exempt, then 12.5%)</span></td>
+              <td><input id="new_ltcg" class="cellFocus" type="number" value="0"></td>
+              <td class="mono"><div class="computed badge" id="new_ltcgTax">₹0</div></td>
+            </tr>
+
+
+            <tr>
+              <td><b>1.</b> INCOME TAX ON TAXABLE INCOME (NEW SLABS) <span class="muted">(slab-wise)</span></td>
+              <td><input class="cellFocus" type="number" value="0" disabled></td>
+              <td class="mono">
+                <div class="computed badge" id="new_20">₹0</div>
+              </td>
+            </tr>
+
+            <tr>
+              <td colspan="3">
+                <div class="slabBox" aria-label="New regime slab breakup">
+                  <div class="title">New Regime Slab Calculation <span class="muted">(u/s 115BAC)</span></div>
+<table class="slabTable">
+                    <colgroup><col style="width:55%"><col style="width:22%"><col style="width:23%"></colgroup>
+                    <thead>
+                      <tr>
+                        <th>Slab</th>
+                        <th class="slabRight">Taxable in slab</th>
+                        <th class="slabRight">Tax</th>
+                      </tr>
+                    </thead>
+                    <tbody id="new_slab_body">
+                      <!-- filled by JS -->
+                    </tbody>
+                    <tbody>
+                      <tr>
+                        <td><b>Total (Before 87A & cess)</b></td>
+                        <td class="slabRight">—</td>
+                        <td class="slabRight" id="new_slab_total">₹0</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                  <div class="muted" style="margin-top:4px; display:flex; justify-content:space-between; gap:8px;">
+                    <div>Total Tax Before Rebate (Slab): <b id="new_tax_total_before_rebate">₹0</b></div>
+                    <div>Normal Portion (Eligible for Rebate): <b id="new_tax_normal_portion">₹0</b></div>
+                    <div>Special Portion (Not eligible for Rebate): <b id="new_tax_special_portion">₹0</b></div>
+                  </div>
+                </div>
+              </td>
+            </tr>
+
+            <tr>
+  <td><b>2.</b> Rebate under Section 87A (As applicable)</td>
+  <td><input class="cellFocus" type="number" value="0" disabled></td>
+  <td class="mono"><div class="computed badge" id="new_21">₹0</div></td>
+</tr>
+
+            <tr>
+              <td><b>3.</b> INCOME TAX PAYABLE</td>
+              <td><input class="cellFocus" type="number" value="0" disabled></td>
+              <td class="mono"><div class="computed badge" id="new_22">₹0</div></td>
+            </tr>
+
+            <tr>
+              <td><b>4.</b> HEALTH AND EDUCATION CESS (4% of Item 3)</td>
+              <td><input class="cellFocus" type="number" value="0" disabled></td>
+              <td class="mono"><div class="computed badge" id="new_23">₹0</div></td>
+            </tr>
+
+            <tr>
+              <td><b>5.</b> TOTAL INCOME TAX</td>
+              <td><input class="cellFocus" type="number" value="0" disabled></td>
+              <td class="mono"><div class="computed badge" id="new_24">₹0</div></td>
+            </tr>
+
+            <tr>
+              <td><b>6.</b> NET INCOME TAX PAYABLE</td>
+              <td><input class="cellFocus" type="number" value="0" disabled></td>
+              <td class="mono"><div class="computed badge" id="new_26">₹0</div></td>
+            </tr>
+
+            <tr>
+              <td><b>7.</b> TAX ALREADY DEDUCTED <span class="muted">(input)</span></td>
+              <td><input id="new_already" class="cellFocus" type="number" value="0"></td>
+              <td class="mono"><div class="computed badge" id="new_27">₹0</div></td>
+            </tr>
+
+            <tr>
+              <td><b>8.</b> BALANCE TAX TO BE DEDUCTED FROM SALARY (Item 6 – Item 7)</td>
+              <td><input class="cellFocus" type="number" value="0" disabled></td>
+              <td class="mono"><div class="computed badge" id="new_28">₹0</div></td>
+            </tr>
+            <tr>
+              <td><b>9.</b> PROFESSIONAL TAX DEDUCTION (Section 16(iii)) <span class="muted">(Informational only — Not deductible under New Regime)</span></td>
+              <td><input id="new_profTax" class="cellFocus" type="number" value="2500"></td>
+              <td class="mono"><div class="computed badge" id="new_29">₹0</div></td>
+            </tr>
+
+          </tbody>
+        </table>
+
+        <div class="secLabel"><span class="lblMonthWise">MONTH WISE (AUTO SPLIT)</span> <span class="muted" id="new_month_range"></span></div>
+        <div class="months">
+          <div class="miniCard"><div class="muted"><span id="new_lbl_dec"></span></div><input id="new_m_dec" class="cellFocus" type="number" value="0"></div>
+          <div class="miniCard"><div class="muted"><span id="new_lbl_jan"></span></div><input id="new_m_jan" class="cellFocus" type="number" value="0"></div>
+          <div class="miniCard"><div class="muted"><span id="new_lbl_feb"></span></div><input id="new_m_feb" class="cellFocus" type="number" value="0"></div>
+          <div class="miniCard"><div class="muted"><span id="new_lbl_mar"></span></div><input id="new_m_mar" class="cellFocus" type="number" value="0"></div>
+        </div>
+
+        <div class="hairline"></div>
+        <div class="secLabel"><span class="lblSelfDecl">Self Declaration</span></div>
+        <div style="font-size:8.6pt; line-height:1.35; margin-top:3px;"><span id="selfDeclTextNew">I hereby declare that the information furnished above is true and correct to the best of my knowledge and belief. I undertake to submit supporting documents as and when required.</span></div>
+        <table style="margin-top:8px;">
+          <colgroup><col style="width:50%"><col style="width:50%"></colgroup>
+          <tr>
+            <td><b><span id="lblSignEmp">Signature of the Employee:</span></b> <span class="mono">__________________________</span></td>
+            <td style="text-align:right;"><b><span id="lblPlace2">Place:</span></b>
+              <input class="cellFocus" id="new_place" type="text" value="NARSINGHPUR" style="width:110px; display:inline-block;">
+              &nbsp;&nbsp;
+              <b><span id="lblDate2">Date:</span></b>
+              <input class="cellFocus" id="new_date" type="text" value="15-01-2026" style="width:110px; display:inline-block;">
+            </td>
+          </tr>
+        </table>
+
+
+      </div>
+
+      <!-- ===== Buttons at END + blinking credit at right corner ===== -->
+      <div class="footerActions">
+        <div class="btnBar">
+          <button onclick="doPrint()">Print</button>
+          <button class="secondary" onclick="doPrint()">Export PDF</button>
+          
+        </div>
+        <div class="creditBlink" id="gt_credit" data-gt="1">FORM DESIGNED BY GULSHAN THAKUR ASSISTANT GRED-03 DEO NARSINGHPUR</div>
+      </div>
+
+    </div>
+  </div>
+
+<script>
+
+  // ===== Hindi Click/Focus Helper Toast (for editable + frozen/calculated fields) =====
+  let __helpToastEl = null;
+  let __helpToastTimer = null;
+
+  function __ensureHelpToast(){
+    if (__helpToastEl) return __helpToastEl;
+    __helpToastEl = document.createElement("div");
+    __helpToastEl.className = "helpToast";
+    __helpToastEl.setAttribute("role", "status");
+    document.body.appendChild(__helpToastEl);
+    return __helpToastEl;
+  }
+
+  function showHelpToast(title, msg, anchorEl){
+    const el = __ensureHelpToast();
+    el.innerHTML = `<div class="t">${title || "सहायता"}</div><div class="s">${msg || ""}</div><div class="k">यह संदेश कुछ सेकंड में हट जाएगा</div>`;
+
+    const r = anchorEl?.getBoundingClientRect?.() || {left: 20, top: 20, right: 20, bottom: 20, width: 0, height: 0};
+    const margin = 12;
+    const offset = 14; // keep toast a little away from the field so it doesn't block the column
+
+    // Temporarily show to measure size
+    el.style.left = "0px";
+    el.style.top = "0px";
+    el.classList.add("show");
+
+    const w = el.offsetWidth || 300;
+    const h = el.offsetHeight || 80;
+
+    // Candidate positions (prefer right side of the field)
+    const candidates = [
+      { x: r.right + offset, y: r.top },                 // right
+      { x: r.left - w - offset, y: r.top },              // left
+      { x: r.right + offset, y: r.bottom - h },          // right-bottom aligned
+      { x: r.left - w - offset, y: r.bottom - h },       // left-bottom aligned
+      { x: r.left, y: r.bottom + offset },               // below
+      { x: r.left, y: r.top - h - offset },              // above
+    ];
+
+    function fits(pos){
+      return (
+        pos.x >= margin &&
+        pos.y >= margin &&
+        (pos.x + w) <= (window.innerWidth - margin) &&
+        (pos.y + h) <= (window.innerHeight - margin)
+      );
+    }
+
+    let chosen = candidates.find(fits);
+
+    // If none fully fits, clamp the first preferred (right) position
+    if (!chosen) chosen = candidates[0];
+
+    let x = Math.max(margin, Math.min(window.innerWidth - w - margin, chosen.x));
+    let y = Math.max(margin, Math.min(window.innerHeight - h - margin, chosen.y));
+
+    el.style.left = `${x}px`;
+    el.style.top = `${y}px`;
+
+    clearTimeout(__helpToastTimer);
+    __helpToastTimer = setTimeout(() => {
+      el.classList.remove("show");
+    }, 2400);
+  }
+
+  function attachHelp(el, title, msg){
+    if (!el) return;
+    el.dataset.helpTitle = title || "";
+    el.dataset.helpMsg = msg || "";
+    const handler = (ev) => {
+      // Only show when visible
+      if (el.offsetParent === null) return;
+      showHelpToast(el.dataset.helpTitle, el.dataset.helpMsg, el);
+    };
+    el.addEventListener("focus", handler);
+    el.addEventListener("click", handler);
+  }
+
+  function setupHindiHelps(){
+    // Convert disabled inputs -> readonly (so user can click to see explanation)
+    const dis = document.querySelectorAll("input[disabled]");
+    dis.forEach(i => {
+      i.removeAttribute("disabled");
+      i.readOnly = true;
+      i.classList.add("frozen");
+      i.setAttribute("inputmode", "none");
+      i.addEventListener("keydown", (e)=> e.preventDefault());
+    });
+
+    // ===== Editable fields: What to fill =====
+    const editableHelps = {
+      // Capital Gains (clear)
+      "old_stcg": ["STCG (Short Term Capital Gain)", "यहाँ अल्पकालीन पूंजी लाभ (STCG) की राशि भरें। (उदा: शेयर/म्यूचुअल फंड 12 महीने के अंदर बेचने पर लाभ)"],
+      "old_ltcg": ["LTCG (Long Term Capital Gain)", "यहाँ दीर्घकालीन पूंजी लाभ (LTCG) की राशि भरें। (उदा: शेयर/म्यूचुअल फंड 12 महीने के बाद बेचने पर लाभ)"],
+      "new_stcg": ["STCG (Short Term Capital Gain)", "यहाँ अल्पकालीन पूंजी लाभ (STCG) की राशि भरें।"],
+      "new_ltcg": ["LTCG (Long Term Capital Gain)", "यहाँ दीर्घकालीन पूंजी लाभ (LTCG) की राशि भरें।"],
+
+      // Common editable
+      "new_a": ["सेक्शन 17(1) वेतन", "यहाँ Pay/ADA/DA/CCA/HRA का कुल वेतन भरें।"],
+      "new_b": ["अरियर", "यदि अरियर है तो राशि भरें, नहीं है तो 0 रहने दें।"],
+      "new_c": ["लीव एनकैशमेंट", "यदि लीव एनकैशमेंट है तो राशि भरें।"],
+      "new_d": ["अन्य परक्विजिट", "अन्य परक्विजिट/भत्ते (यदि लागू) भरें।"],
+      "new_std": ["Standard Deduction (New Regime)", "Salary income पर New Regime में Standard Deduction (आमतौर पर ₹75,000) लागू होती है।"],      "new_otherSrc": ["Other Sources (Interest)", "केवल Interest income (SB/FD आदि) भरें। Lottery/Betting/Gambling इस form में शामिल नहीं है।"],
+      "new_houseProp": ["House Property (New)", "New Regime में Home Loan interest u/s 24(b) deduction allowed नहीं है। केवल House Property की income (यदि कोई) भरें।"],      "old_a": ["वेतन", "Pay/ADA/DA/CCA/HRA का कुल अनुमानित वेतन भरें।"],
+      "old_b": ["अरियर", "यदि अरियर है तो राशि भरें।"],
+      "old_c": ["लीव एनकैशमेंट", "यदि लागू हो तो राशि भरें।"],
+      "old_d": ["अन्य परक्विजिट", "अन्य परक्विजिट/भत्ते (यदि लागू) भरें।"],
+      "old_std": ["स्टैंडर्ड डिडक्शन", "यह मान सरकार/नियम के अनुसार होता है। जरूरत हो तो सही राशि रखें।"],
+      "old_hra_a": ["HRA प्राप्त", "वर्ष में प्राप्त HRA राशि भरें।"],
+      "old_hra_b": ["किराया (10% से अधिक)", "Salary+DA के 10% से अधिक किराया राशि भरें।"],
+      "old_hra_city": ["City Type (HRA – Income Tax)", "Rural और Urban दोनों Income-tax के लिए Non‑Metro होते हैं (40%). Metro केवल 4 शहर: Delhi, Mumbai, Kolkata, Chennai (50%). यह City Type केवल Income-tax HRA (u/s 10(13A)) के लिए है; MP शासन का HBA (5%/7%/10%) अलग आदेश है।"],
+      "old_hra_c": ["40%/50% Salary+DA", "Income-tax u/s 10(13A): Metro (Delhi/Mumbai/Kolkata/Chennai) = Salary+DA का 50%. Rural/Urban (Non‑Metro) = 40%. ऊपर City Type चुनकर उसी के अनुसार (c) में value भरें. (MP HBA 5%/7%/10% अलग आदेश है)"],
+      "old_profTax": ["प्रोफेशनल टैक्स", "आमतौर पर 2500 (यदि PwD = YES है तो यह 0 auto हो जाएगा)।"],
+      "old_houseProp": ["हाउस प्रॉपर्टी", "घर से आय/हानि (यदि लागू) भरें।"],
+      "old_otherSrc": ["अन्य स्रोत", "ब्याज/अन्य स्रोत आय भरें।"],
+      "old_agri": ["कृषि आय", "केवल rate purposes के लिए (यदि लागू) भरें।"],
+      "old_relief89": ["रिलीफ u/s 89", "अरियर आदि पर u/s 89 relief (यदि लागू) भरें।"],
+      "old_already": ["पहले से कट चुका टैक्स", "अब तक salary से कटे TDS की राशि भरें।"],
+      "new_already": ["पहले से कट चुका टैक्स", "अब तक salary से कटे TDS की राशि भरें।"],
+      "new_profTax": ["प्रोफेशनल टैक्स (Section 16(iii))", "यहाँ Professional Tax (PT) की राशि भरें। NEW Regime में यह deduction नहीं माना जाता—यह केवल जानकारी के लिए है।"],
+      "old_place": ["स्थान", "यहाँ Place लिखें (उदा: NARSINGHPUR)।"],
+      "old_date": ["दिनांक", "यहाँ Date लिखें (DD-MM-YYYY)।"],
+      "new_place": ["स्थान", "यहाँ Place लिखें।"],
+      "new_date": ["दिनांक", "यहाँ Date लिखें (DD-MM-YYYY)।"],
+    };
+
+    Object.entries(editableHelps).forEach(([id, arr]) => {
+      const el = document.getElementById(id);
+      attachHelp(el, arr[0], arr[1]);
+    });
+
+    // ===== Frozen/Auto-calculated: Why it comes =====
+    const frozenHelps = {
+      // OLD computed badges
+      "old_total1": ["Auto Total", "यह कुल (a+b+c+d) का योग है।"],
+      "old_total1_after_std": ["Auto After Standard Deduction", "यह (Total - Standard Deduction) के बाद बची राशि है।"],
+      "old_hra_min2": ["Auto HRA Exemption", "यह HRA में (a,b,c) में से जो कम हो, वही exemption लिया जाता है।"],
+      "old_3": ["Auto (3) Taxable Gross Salary", "सूत्र: (1 - 2)"],
+      "old_4": ["Auto (4) Professional Tax", "यदि PwD = YES है तो यह 0 auto होता है, अन्यथा आपके input के अनुसार।"],
+      "old_5": ["Auto (5) Taxable Salary", "सूत्र: (3 - 4)"],
+      "old_7a": ["Auto STCG", "यह आपके STCG input के बराबर है।"],
+      "old_7b": ["Auto LTCG", "यह आपके LTCG input के बराबर है।"],
+      "old_9": ["Auto (9) Total Taxable Income", "सूत्र: (5 + 6 + 7a + 7b + 8)"],
+      "old_16": ["Auto (16) Net Taxable Income", "सूत्र: (9 - 15)"],
+      "old_17": ["Auto (17) Rounded (Nearest 10)", "यह (16) को nearest ₹10 पर round किया गया है।"],
+      "old_20": ["Auto (20) Old Regime Tax", "Old Regime slabs के अनुसार slab-wise tax auto निकलता है।"],
+      "old_21": ["Auto (21) 87A Rebate", "यदि कुल आय ₹5,00,000 तक है तो rebate auto apply होता है।"],
+      "old_24": ["Auto (24) Total Tax", "सूत्र: (Tax payable + 4% cess)"],
+      "old_26": ["Auto (26) Net Tax Payable", "सूत्र: (24 - Relief u/s 89)"],
+      "old_28": ["Auto (28) Balance Tax", "सूत्र: (26 - Already deducted)"],
+
+      // NEW computed badges
+      "new_totalA": ["Auto Total Income", "यह (a+b+c+d) का योग है।"],
+      "new_afterStd": ["Auto After Standard Deduction", "यह (Total - Standard Deduction) के बाद बची राशि है।"],
+      "new_otherHeadsSum": ["Auto Other Heads Sum", "यह House Property + STCG + LTCG + Other Sources का योग है।"],
+      "new_20": ["Auto New Regime Tax", "New Regime slabs के अनुसार slab-wise tax auto निकलता है।"],
+      "new_21": ["87A Rebate (New Regime)", "यदि Total Income ₹12,00,000 तक है, तो normal slab tax पर 87A rebate auto apply होता है (max ₹60,000). STCG/LTCG जैसे special-rate tax पर rebate नहीं लगती।"],
+      "new_24": ["Auto Total Tax", "सूत्र: (Tax payable + 4% cess)"],
+      "new_28": ["Auto Balance Tax", "सूत्र: (Net tax payable - Already deducted)"],
+    "new_29": ["Info Professional Tax", "यह आपके Professional Tax (Section 16(iii)) input के बराबर है। NEW Regime में यह Income Tax calculation में शामिल नहीं होता।"],
+      };
+
+    Object.entries(frozenHelps).forEach(([id, arr]) => {
+      const el = document.getElementById(id);
+      attachHelp(el, arr[0], arr[1]);
+    });
+
+    // Frozen readonly inputs (previously disabled) - attach generic help if not mapped
+    const ro = document.querySelectorAll("input.frozen");
+    ro.forEach(el => {
+      if (el.dataset.helpMsg) return;
+      const id = el.id || "";
+      const title = "Auto Calculated (Read-only)";
+      const msg = "यह value सिस्टम द्वारा auto-calculated है। यह नीचे/साथ में दिए गए परिणाम (RESULT) और नियम/सूत्र से बनती है।";
+      attachHelp(el, title, msg + (id ? ` (Field: ${id})` : ""));
+    });
+
+    // Also attach help to computed badges even if not mapped
+    const badges = document.querySelectorAll(".computed.badge");
+    badges.forEach(el => {
+      if (el.dataset.helpMsg) return;
+      attachHelp(el, "Auto Result", "यह result सिस्टम द्वारा auto-calculated है।");
+    });
+  }
+
+  document.addEventListener("DOMContentLoaded", setupHindiHelps);
+
+
+  const INR = (n) => {
+    n = Number.isFinite(n) ? n : 0;
+    n = Math.round(n);
+    return "₹" + n.toLocaleString("en-IN");
+  };
+  const num = (id) => {
+    const el = document.getElementById(id);
+    const v = Number(el?.value ?? 0);
+    return Number.isFinite(v) ? v : 0;
+  };
+  const setTxt = (id, val) => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = INR(val);
+  };
+  const clamp0 = (x) => Math.max(0, x);
+
+  function roundTo10(x){
+    x = Math.round(x);
+    return Math.round(x / 10) * 10;
+  }
+
+  function getRegime(){
+    return document.getElementById("rOld").checked ? "old" : "new";
+  }
+  function switchView(){
+    const r = getRegime();
+    document.getElementById("oldView").classList.toggle("active", r === "old");
+    document.getElementById("newView").classList.toggle("active", r === "new");
+    recalcAll();
+  }
+
+
+
+
+  function enforceProfTaxRule(){
+    const isH = document.getElementById("isHandicapped").value === "yes";
+    const prof = document.getElementById("old_profTax");
+    if (prof){
+      if (isH){
+        prof.value = 0;
+        prof.setAttribute("disabled", "disabled");
+      } else {
+        prof.removeAttribute("disabled");
+        if (Number(prof.value) === 0) prof.value = 2500;
+      }
+    }
+  }
+
+  // Old regime tax slabs (FY 2025-26 unchanged)
+  function calcOldTax(taxableRounded){
+    const age = document.getElementById("ageGroup").value;
+    const exemption = (age === "senior") ? 300000 : (age === "super" ? 500000 : 250000);
+
+    let t = clamp0(taxableRounded);
+    let tax = 0;
+
+    const s1 = exemption;
+    const s2 = exemption + 250000;
+    const s3 = exemption + 750000;
+
+    if (t <= s1) return 0;
+
+    const band5 = Math.min(t, s2) - s1;
+    if (band5 > 0) tax += band5 * 0.05;
+
+    const band20 = Math.min(t, s3) - s2;
+    if (band20 > 0) tax += band20 * 0.20;
+
+    const band30 = t - s3;
+    if (band30 > 0) tax += band30 * 0.30;
+
+    return tax;
+  }
+
+  // New regime slab (editable in code if needed)
+  function calcNewTax(taxable){
+    let t = clamp0(taxable);
+    let tax = 0;
+    const slabs = [
+      [400000, 0.00],
+      [800000, 0.05],
+      [1200000, 0.10],
+      [1600000, 0.15],
+      [2000000, 0.20],
+      [2400000, 0.25],
+      [Infinity, 0.30],
+    ];
+    let prev = 0;
+    for (const [upto, rate] of slabs){
+      const band = (upto === Infinity) ? (t - prev) : (Math.min(t, upto) - prev);
+      if (band > 0) tax += band * rate;
+      prev = upto;
+      if (t <= upto) break;
+    }
+    return tax;
+  }
+
+
+
+  // ===== Slab breakup helpers (for visible slab tables) =====
+  function setINRText(id, val){
+    const el = document.getElementById(id);
+    if (el) el.textContent = INR(val);
+  }
+
+  function oldSlabBreakup(taxableRounded){
+    const age = document.getElementById("ageGroup").value;
+    const exemption = (age === "senior") ? 300000 : (age === "super" ? 500000 : 250000);
+    const t = clamp0(taxableRounded);
+
+    const s1 = exemption;
+    const s2 = exemption + 250000;  // 5%
+    const s3 = exemption + 750000;  // 20% till here
+
+    const amt0 = Math.min(t, s1);
+    const amt5 = clamp0(Math.min(t, s2) - s1);
+    const amt20 = clamp0(Math.min(t, s3) - s2);
+    const amt30 = clamp0(t - s3);
+
+    const tax5 = amt5 * 0.05;
+    const tax20 = amt20 * 0.20;
+    const tax30 = amt30 * 0.30;
+    const total = tax5 + tax20 + tax30;
+
+    return { exemption, amt0, amt5, amt20, amt30, tax5, tax20, tax30, total };
+  }
+
+  function buildNewSlabBreakup(taxable){
+    // Must match calcNewTax() slabs
+    const t = clamp0(taxable);
+    const slabs = [
+      [400000, 0.00],
+      [800000, 0.05],
+      [1200000, 0.10],
+      [1600000, 0.15],
+      [2000000, 0.20],
+      [2400000, 0.25],
+      [Infinity, 0.30],
+    ];
+
+    let prev = 0;
+    const rows = [];
+    let total = 0;
+
+    for (const [upto, rate] of slabs){
+      const upper = (upto === Infinity) ? t : Math.min(t, upto);
+      const bandAmt = clamp0(upper - prev);
+      const bandTax = bandAmt * rate;
+      rows.push({ prev, upto, rate, bandAmt, bandTax });
+      total += bandTax;
+      prev = upto;
+      if (t <= upto) break;
+    }
+
+    return { rows, total };
+  }
+
+  function autoFillMonths(prefix, balance){
+    const ids = [`${prefix}_m_dec`, `${prefix}_m_jan`, `${prefix}_m_feb`, `${prefix}_m_mar`];
+    const els = ids.map(id => document.getElementById(id));
+    const anyTouched = els.some(el => el && el.dataset.touched === "1");
+    if (!anyTouched){
+      const split = Math.round(balance / 4);
+      const m1 = split, m2 = split, m3 = split;
+      const m4 = clamp0(balance - (m1+m2+m3));
+      els[0].value = m1; els[1].value = m2; els[2].value = m3; els[3].value = m4;
+    }
+  }
+
+  function recalcOld(){
+    enforceProfTaxRule();
+
+    const a = num("old_a"), b = num("old_b"), c = num("old_c"), d = num("old_d");
+    const std = num("old_std");
+    const total1 = a + b + c + d;
+    const total1AfterStd = clamp0(total1 - std);
+
+    const hraA = num("old_hra_a");
+    const hraB = num("old_hra_b");
+    const hraC = num("old_hra_c");
+    const two = clamp0(Math.min(hraA, hraB, hraC));
+
+    const three = clamp0(total1AfterStd - two);
+    const four = clamp0(num("old_profTax"));
+    const five = clamp0(three - four);
+
+    const six = num("old_houseProp");
+    const sevenA = num("old_stcg");
+    const sevenB = num("old_ltcg");
+    const eight = num("old_otherSrc");
+    const nine = clamp0(five + six + sevenA + sevenB + eight);
+
+    const tenIn = num("old_10_in");
+    const ten = Math.min(clamp0(tenIn), 200000);
+
+    const eleven = clamp0(
+      num("c_a")+num("c_b")+num("c_d")+num("c_e")+num("c_g")+num("c_n")+num("c_q")+num("c_80ccc")+num("c_80ccd")
+    );
+    const twelve = Math.min(eleven, 150000);
+    const thirteen = clamp0(ten + twelve);
+
+    const fourteen = clamp0(
+      Math.min(clamp0(num("d_80ccd1b")), 50000) +
+      clamp0(num("d_80d")) +
+      clamp0(num("d_80dd")) +
+      clamp0(num("d_80ddb")) +
+      clamp0(num("d_80e")) +
+      clamp0(num("d_80g")) +
+      clamp0(num("d_80gg")) +
+      clamp0(num("d_80u")) +
+      Math.min(clamp0(num("d_80tta")), 10000) +
+      Math.min(clamp0(num("d_80ttb")), 50000) +
+      clamp0(num("d_other"))
+    );
+
+    const fifteen = clamp0(thirteen + fourteen);
+    const sixteen = clamp0(nine - fifteen);
+    const seventeen = roundTo10(sixteen);
+
+    const eighteen = clamp0(num("old_agri"));
+    const nineteen = clamp0(seventeen + eighteen);
+
+    const baseTax = calcOldTax(seventeen);
+
+    // Slab breakup (visible)
+    const ob = oldSlabBreakup(seventeen);
+    setINRText("old_exemption_txt", ob.exemption);
+    setINRText("old_slab0_amt", ob.amt0);
+    setINRText("old_slab5_amt", ob.amt5);
+    setINRText("old_slab5_tax", ob.tax5);
+    setINRText("old_slab20_amt", ob.amt20);
+    setINRText("old_slab20_tax", ob.tax20);
+    setINRText("old_slab30_amt", ob.amt30);
+    setINRText("old_slab30_tax", ob.tax30);
+    setINRText("old_slab_total", ob.total);
+
+    const rebate = (seventeen <= 500000) ? Math.min(12500, baseTax) : 0;
+    const taxPayable = clamp0(baseTax - rebate);
+    const cess = taxPayable * 0.04;
+    const totalTax = roundTo10(taxPayable + cess);
+
+    const relief89 = clamp0(num("old_relief89"));
+    const netTaxPayable = clamp0(totalTax - relief89);
+
+    const already = clamp0(num("old_already"));
+    const balance = roundTo10(clamp0(netTaxPayable - already));
+
+    autoFillMonths("old", balance);
+
+    setTxt("old_total1", total1);
+    setTxt("old_total1_after_std", total1AfterStd);
+    setTxt("old_hra_min2", two);
+    setTxt("old_3", three);
+    setTxt("old_4", four);
+    setTxt("old_5", five);
+    setTxt("old_6", six);
+    setTxt("old_7a", sevenA);
+    setTxt("old_7b", sevenB);
+    setTxt("old_8", eight);
+    setTxt("old_9", nine);
+
+    document.getElementById("old_10_out").value = ten;
+    document.getElementById("old_11_total").value = eleven;
+    document.getElementById("old_12").value = twelve;
+    document.getElementById("old_14").value = fourteen;
+
+    setTxt("old_13", thirteen);
+    setTxt("old_15", fifteen);
+    setTxt("old_16", sixteen);
+    setTxt("old_17", seventeen);
+    setTxt("old_18", eighteen);
+    setTxt("old_19", nineteen);
+
+    setTxt("old_20", baseTax);
+    setTxt("old_21", rebate);
+    setTxt("old_22", taxPayable);
+    setTxt("old_23", cess);
+    setTxt("old_24", totalTax);
+    setTxt("old_25", relief89);
+    setTxt("old_26", netTaxPayable);
+    setTxt("old_27", already);
+    setTxt("old_28", balance);
+  }
+
+  
+function recalcNew(){    const totalA = num("new_a")+num("new_b")+num("new_c")+num("new_d");
+    const afterStd = clamp0(totalA - num("new_std"));
+
+// Other heads
+    const housePropRaw = clamp0(num("new_houseProp"));
+    setTxt("new_hpUsed", housePropRaw);
+
+    const otherSrc = num("new_otherSrc");
+    setTxt("new_osUsed", otherSrc);
+
+    const stcg111a = num("new_stcg");
+    const ltcg112a = num("new_ltcg");
+
+    const stcgTax = clamp0(stcg111a) * 0.20;
+    const ltcgTaxable = Math.max(0, clamp0(ltcg112a) - 125000);
+    const ltcgTax = ltcgTaxable * 0.125;
+
+    setTxt("new_stcgTax", stcgTax);
+    setTxt("new_ltcgTax", ltcgTax);
+
+    // Normal-rate taxable income (for slab)
+    const normalTaxable = clamp0(afterStd + housePropRaw + otherSrc);
+
+    // Slab tax on normal income
+    const slabTax = calcNewTax(normalTaxable);
+
+    // Slab breakup table (normal income only)
+    const nb = buildNewSlabBreakup(normalTaxable);
+    const body = document.getElementById("new_slab_body");
+    if (body){
+      body.innerHTML = "";
+      nb.rows.forEach(r => {
+        const low = r.prev;
+        const slabLabel = (r.upto === Infinity)
+          ? (Math.max(0, low+1)).toLocaleString("en-IN") + "+ @ " + Math.round(r.rate*100) + "%"
+          : (Math.max(0, low+1)).toLocaleString("en-IN") + " - " + (r.upto).toLocaleString("en-IN") + " @ " + Math.round(r.rate*100) + "%";
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${slabLabel}</td>
+          <td class="slabRight">${INR(r.bandAmt)}</td>
+          <td class="slabRight">${INR(r.bandTax)}</td>
+        `;
+        body.appendChild(tr);
+      });
+    }
+
+
+    // Total income for rebate eligibility (includes gains)
+    const totalIncomeFor87A = normalTaxable + clamp0(stcg111a) + clamp0(ltcg112a);
+
+    // Rebate u/s 87A (NEW regime) — cannot be used against special-rate gains tax
+    let rebate = 0;
+    if (totalIncomeFor87A <= 1200000){
+      rebate = Math.min(60000, slabTax); // rebate cap, only against normal slab tax
+    }
+
+    const taxPayable = Math.max(0, slabTax - rebate) + stcgTax + ltcgTax;
+    const cess = taxPayable * 0.04;
+    const totalTax = roundTo10(taxPayable + cess);
+
+    // Net tax after relief etc. (kept same structure)
+    const netTaxPayable = totalTax;
+
+    const already = num("new_already");
+    const balance = roundTo10(netTaxPayable - already);
+
+    setTxt("new_totalA", totalA);
+    setTxt("new_afterStd", afterStd);
+    setTxt("new_otherHeadsSum", clamp0(housePropRaw + otherSrc));
+
+    setTxt("new_20", slabTax + stcgTax + ltcgTax);   // Tax before rebate (display)
+    setTxt("new_21", rebate);
+    setTxt("new_22", taxPayable);
+    setTxt("new_23", cess);
+    setTxt("new_24", totalTax);
+    setTxt("new_26", netTaxPayable);
+    setTxt("new_27", already);
+    setTxt("new_28", balance);
+
+    const profTax = num("new_profTax");
+    setTxt("new_29", profTax);
+  }
+function recalcAll(){
+  ensureMonthSplit();
+    if (getRegime() === "old") recalcOld();
+    else recalcNew();
+  }
+
+  function doPrint(){ window.print(); }
+
+  function exportExcel(){
+    // Export a simple CSV (opens in Excel).
+    const r = getRegime();
+    const rows = [];
+
+    const common = [
+      ["TITLE", "STATEMENT OF INCOME FOR PURPOSE OF TDS"],
+      ["INCOME TAX ACT", "1961"],
+      ["YEAR ENDING", document.getElementById("yearEnding").value],
+      ["FINANCIAL YEAR", document.getElementById("financialYear").value],
+      ["ASSESSMENT YEAR", document.getElementById("assessmentYear").value],
+      ["NAME OF EMPLOYEE", document.getElementById("empName").value],
+      ["DESIGNATION", document.getElementById("empDesig").value],
+      ["OFFICE/SCHOOL", document.getElementById("officeName").value],
+      ["EMPLOYEE CODE", document.getElementById("empCode").value],
+      
+      ["PAN", document.getElementById("panNo").value],
+      ["AADHAAR", document.getElementById("aadharNo").value],
+      
+      ["AGE GROUP", document.getElementById("ageGroup").value],
+      ["REGIME", r.toUpperCase()],
+      ["DISABILITY STATUS (PwD)", document.getElementById("isHandicapped").value.toUpperCase()],
+    ];
+    common.forEach(x => rows.push(x));
+
+    rows.push(["", ""]);
+    rows.push(["SECTION", "VALUE"]);
+
+    if (r === "old"){
+      rows.push(["NET TAXABLE (17)", document.getElementById("old_17").textContent]);
+      rows.push(["TOTAL TAX (24)", document.getElementById("old_24").textContent]);
+      rows.push(["NET PAYABLE (26)", document.getElementById("old_26").textContent]);
+      rows.push(["BALANCE (28)", document.getElementById("old_28").textContent]);
+      rows.push(["DEC-26", document.getElementById("old_m_dec").value]);
+      rows.push(["JAN-27", document.getElementById("old_m_jan").value]);
+      rows.push(["FEB-27", document.getElementById("old_m_feb").value]);
+      rows.push(["MAR-27", document.getElementById("old_m_mar").value]);
+    } else {
+      rows.push(["TAXABLE (after std + other heads)", document.getElementById("new_afterStd").textContent]);
+      rows.push(["TOTAL TAX (24)", document.getElementById("new_24").textContent]);
+      rows.push(["NET PAYABLE (26)", document.getElementById("new_26").textContent]);
+      rows.push(["BALANCE (28)", document.getElementById("new_28").textContent]);
+             rows.push(["PROFESSIONAL TAX (Section 16(iii))", document.getElementById("new_profTax").value]);
+rows.push(["DEC-26", document.getElementById("new_m_dec").value]);
+      rows.push(["JAN-27", document.getElementById("new_m_jan").value]);
+      rows.push(["FEB-27", document.getElementById("new_m_feb").value]);
+      rows.push(["MAR-27", document.getElementById("new_m_mar").value]);
+    }
+
+    const csv = rows.map(r => r.map(v => `"${String(v ?? "").replaceAll('"','""')}"`).join(",")).join("\n");
+    const blob = new Blob([csv], {type:"text/csv;charset=utf-8"});
+    const url = URL.createObjectURL(blob);
+
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `TDS_Statement_${r.toUpperCase()}_${document.getElementById("financialYear").value}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  }
+
+  function resetAll(){
+    // Reset numeric inputs to prefilled defaults (0 or specified)
+    const inputs = document.querySelectorAll('input, select');
+    inputs.forEach(el => {
+      if (el.id === "yearEnding") el.value = "31-03-2026";
+      else if (el.id === "financialYear") el.value = "2025-26";
+      else if (el.id === "assessmentYear") el.value = "2026-27";
+      else if (el.id === "empName") el.value = "GULSHAN THAKUR";
+      else if (el.id === "empDesig") el.value = "CLERK ASSISTANT GRADE-03";
+      else if (el.id === "officeName") el.value = "DEO OFFICE, NARSINGHPUR";
+      else if (el.id === "panNo") el.value = "ABCDE1234F";
+      else if (el.id === "aadharNo") el.value = "0000-0000-0000";
+      else if (el.id === "ageGroup") el.value = "senior";
+      else if (el.id === "isHandicapped") el.value = "no";
+      else if (el.id === "old_std") el.value = 50000;
+      else if (el.id === "new_std") el.value = 75000;
+      else if (el.id === "old_profTax") el.value = 2500;
+      else if (el.type === "radio"){
+        // keep current selection
+      } else if (el.tagName === "SELECT"){
+        // keep unless handled above
+      } else if (el.type === "number"){
+        el.value = 0;
+        el.dataset.touched = "";
+      } else if (el.type === "text"){
+        if (!el.value) el.value = "-";
+      }
+    });
+
+    // Default to NEW regime
+    document.getElementById("rNew").checked = true;
+    switchView();
+  }
+
+  function markMonthTouched(e){
+    e.target.dataset.touched = "1";
+  }
+
+  
+
+  function setFYMonthLabels(){
+    const fyEl = document.getElementById("financialYear");
+    const fy = (fyEl ? fyEl.value : "").trim();
+    const startYear = parseInt((fy.split("-")[0] || "").trim(), 10);
+    if (!Number.isFinite(startYear)) return;
+    const endYear = startYear + 1;
+
+    const dec = `DEC-${String(startYear).slice(2)}`;
+    const jan = `JAN-${String(endYear).slice(2)}`;
+    const feb = `FEB-${String(endYear).slice(2)}`;
+    const mar = `MAR-${String(endYear).slice(2)}`;
+
+    const oldRange = document.getElementById("old_month_range");
+    const newRange = document.getElementById("new_month_range");
+    if (oldRange) oldRange.textContent = `— ${dec} to ${mar}`;
+    if (newRange) newRange.textContent = `— ${dec} to ${mar}`;
+
+    const map = [
+      ["old_lbl_dec", dec], ["old_lbl_jan", jan], ["old_lbl_feb", feb], ["old_lbl_mar", mar],
+      ["new_lbl_dec", dec], ["new_lbl_jan", jan], ["new_lbl_feb", feb], ["new_lbl_mar", mar],
+    ];
+    map.forEach(([id, val])=>{
+      const el = document.getElementById(id);
+      if (el) el.textContent = val;
+    });
+  }
+
+function bind(){
+    // Financial Year month labels (editable)
+    setFYMonthLabels();
+    const fyEl = document.getElementById("financialYear");
+    if (fyEl){ fyEl.addEventListener("input", setFYMonthLabels); fyEl.addEventListener("change", setFYMonthLabels); }
+
+    // Regime change
+    document.getElementById("rOld").addEventListener("change", switchView);
+    document.getElementById("rNew").addEventListener("change", switchView);
+
+    // Age / handicapped changes affect rules
+    document.getElementById("ageGroup").addEventListener("change", recalcAll);
+    document.getElementById("isHandicapped").addEventListener("change", () => { enforceProfTaxRule(); recalcAll(); });
+
+    // Recalc on any input typing
+    document.querySelectorAll('input, select').forEach(el => {
+      if (["rOld","rNew"].includes(el.id)) return;
+      el.addEventListener("input", recalcAll);
+      el.addEventListener("change", recalcAll);
+    });
+
+    // Month fields: if user edits manually, don't overwrite auto split
+    ["old_m_dec","old_m_jan","old_m_feb","old_m_mar","new_m_dec","new_m_jan","new_m_feb","new_m_mar"].forEach(id=>{
+      const el = document.getElementById(id);
+      if (el) el.addEventListener("input", markMonthTouched);
+    });
+
+    // Start
+    switchView();
+    recalcAll();
+  }
+
+  bind();
+
+function ensureMonthSplit(){
+  try{
+    // NEW REGIME
+    if(document.getElementById('new_28')){
+      const total = Number(document.getElementById('new_28').textContent.replace(/[^0-9]/g,'')) || 0;
+      const months = ['new_m_dec','new_m_jan','new_m_feb','new_m_mar'];
+      const part = Math.floor(total / months.length);
+      let rem = total - part * months.length;
+      months.forEach(id=>{
+        const el = document.getElementById(id);
+        if(el){ el.value = part + (rem>0?1:0); rem--; }
+      });
+    }
+    // OLD REGIME
+    if(document.getElementById('old_28')){
+      const total = Number(document.getElementById('old_28').textContent.replace(/[^0-9]/g,'')) || 0;
+      const months = ['old_m_dec','old_m_jan','old_m_feb','old_m_mar'];
+      const part = Math.floor(total / months.length);
+      let rem = total - part * months.length;
+      months.forEach(id=>{
+        const el = document.getElementById(id);
+        if(el){ el.value = part + (rem>0?1:0); rem--; }
+      });
+    }
+  }catch(e){}
+}
+</script>
+
+<script>
+  function updatePrintClass(){
+    const isNew = document.getElementById("rNew")?.checked;
+    document.body.classList.toggle("new-regime-print", !!isNew);
+  }
+  document.addEventListener("change", function(e){
+    if(e.target && e.target.name === "regime") updatePrintClass();
+  });
+  window.addEventListener("beforeprint", updatePrintClass);
+  window.addEventListener("load", updatePrintClass);
+
+function ensureMonthSplit(){
+  try{
+    // NEW REGIME
+    if(document.getElementById('new_28')){
+      const total = Number(document.getElementById('new_28').textContent.replace(/[^0-9]/g,'')) || 0;
+      const months = ['new_m_dec','new_m_jan','new_m_feb','new_m_mar'];
+      const part = Math.floor(total / months.length);
+      let rem = total - part * months.length;
+      months.forEach(id=>{
+        const el = document.getElementById(id);
+        if(el){ el.value = part + (rem>0?1:0); rem--; }
+      });
+    }
+    // OLD REGIME
+    if(document.getElementById('old_28')){
+      const total = Number(document.getElementById('old_28').textContent.replace(/[^0-9]/g,'')) || 0;
+      const months = ['old_m_dec','old_m_jan','old_m_feb','old_m_mar'];
+      const part = Math.floor(total / months.length);
+      let rem = total - part * months.length;
+      months.forEach(id=>{
+        const el = document.getElementById(id);
+        if(el){ el.value = part + (rem>0?1:0); rem--; }
+      });
+    }
+  }catch(e){}
+}
+</script>
+
+
+<script>
+// ===== Language (EN/HI) Toggle =====
+(function(){
+  const i18n = {
+    en: {
+      title: 'STATEMENT OF INCOME FOR PURPOSE OF TDS',
+      selectLanguage: 'SELECT LANGUAGE',
+      yearEnding: 'YEAR ENDING:',
+      financialYear: 'FINANCIAL YEAR:',
+      assessmentYear: 'ASSESSMENT YEAR:',
+      employeeDetails: 'Employee Details',
+      age: 'AGE (SELECT)',
+      regime: 'SELECT REGIME',
+      oldRadio: 'OLD',
+      newRadio: 'NEW',
+      oldRegime: 'OLD REGIME (LIVE CALCULATION)',
+      newRegime: 'NEW REGIME CALCULATION',
+      deductions: 'DEDUCTIONS (COMPACT)',
+      monthWise: 'MONTH WISE (AUTO SPLIT)',
+      selfDecl: 'Self Declaration',
+      name: 'Name',
+      designation: 'Designation',
+      pan: 'PAN',
+      empCode: 'Emp Code',
+      aadhar: 'Aadhaar',
+      office: 'Office',
+      particulars: 'PARTICULARS',
+      amount: 'AMOUNT (₹)',
+      result: 'RESULT',
+      aIncomesHtml: `<b>A. INCOMES</b><br>(a) PAY+ADA+DA+CCA+HRA<br>(b) ARREARS OF PAY<br>(c) ENCASHMENT OF LEAVE<br>(d) OTHER PERQUISITES<br><span class="muted">TOTAL = (a+b+c+d)</span><br><span class="muted">LESS STANDARD DEDUCTION (ONLY)</span>`,
+      bOtherHtml: `<b>B. OTHER INCOME HEADS</b> (For computation of taxable income)<br>HOUSE PROPERTY | CAPITAL GAINS (ST / LT) | OTHER SOURCES | AGRICULTURAL INCOME (For rate purposes only)`,
+      selfDeclText: 'I hereby declare that the information furnished above is true and correct to the best of my knowledge and belief. I undertake to submit supporting documents as and when required.',
+      signEmp: 'Signature of the Employee:',
+      place: 'Place:',
+      date: 'Date:',
+      // Small notes
+},
+    hi: {
+      title: 'आय विवरण पत्र (TDS हेतु)',
+      selectLanguage: 'भाषा चुनें',
+      yearEnding: 'वर्ष समाप्ति:',
+      financialYear: 'वित्तीय वर्ष:',
+      assessmentYear: 'आकलन वर्ष:',
+      employeeDetails: 'कर्मचारी विवरण',
+      age: 'आयु (चयन करें)',
+      regime: 'कर व्यवस्था चुनें',
+      oldRadio: 'पुरानी',
+      newRadio: 'नई',
+      oldRegime: 'पुरानी व्यवस्था (लाइव कैलकुलेशन)',
+      newRegime: 'नई व्यवस्था (लाइव कैलकुलेशन)',
+      deductions: 'कटौतियाँ (संक्षिप्त)',
+      monthWise: 'माह-वार (ऑटो स्प्लिट)',
+      selfDecl: 'स्व-घोषणा',
+      name: 'नाम',
+      designation: 'पद',
+      pan: 'पैन',
+      empCode: 'कर्मचारी कोड',
+      aadhar: 'आधार',
+      office: 'कार्यालय',
+      particulars: 'विवरण',
+      amount: 'राशि (₹)',
+      result: 'परिणाम',
+      aIncomesHtml: `<b>अ. आय</b><br>(क) वेतन+भत्ते+डीए+सीसीए+एचआरए<br>(ख) वेतन का एरियर<br>(ग) अवकाश नकदीकरण<br>(घ) अन्य परिक्विज़िट्स<br><span class="muted">कुल = (क+ख+ग+घ)</span><br><span class="muted">मानक कटौती (केवल)</span>`,
+      bOtherHtml: `<b>ब. अन्य आय शीर्ष</b> (कर योग्य कुल हेतु)<br>मकान संपत्ति | पूंजीगत लाभ (अल्प/दीर्घ) | अन्य स्रोत | कृषि (दर प्रयोजन)`,
+      selfDeclText: 'मैं यह घोषित करता/करती हूँ कि ऊपर दी गई जानकारी मेरे ज्ञान एवं विश्वास के अनुसार सत्य एवं सही है। आवश्यक होने पर मैं संबंधित प्रमाण-पत्र प्रस्तुत करूँगा/करूँगी।',
+      signEmp: 'कर्मचारी के हस्ताक्षर:',
+      place: 'स्थान:',
+      date: 'दिनांक:',
+}
+  };
+
+  function setText(id, txt){
+    const el = document.getElementById(id);
+    if(el) el.textContent = txt;
+  }
+
+  function setMany(selector, txt){
+    document.querySelectorAll(selector).forEach(el=>{ el.textContent = txt; });
+  }
+
+  window.switchLanguage = function(lang){
+    const d = i18n[lang] || i18n.en;
+    setText('lblTitle', d.title);
+    setText('lblSelectLanguage', d.selectLanguage);
+    setText('lblYearEnding', d.yearEnding);
+    setText('lblFinancialYear', d.financialYear);
+    setText('lblAssessmentYear', d.assessmentYear);
+    setText('lblEmployeeDetails', d.employeeDetails);
+    setText('lblAge', d.age);
+    setText('lblRegime', d.regime);
+    setText('lblOldRadio', d.oldRadio);
+    setText('lblNewRadio', d.newRadio);
+    setText('lblOldRegime', d.oldRegime);
+    setText('lblNewRegime', d.newRegime);
+    setText('lblDeductions', d.deductions);
+    setMany('.lblMonthWise', d.monthWise);
+    setMany('.lblSelfDecl', d.selfDecl);
+
+    // Employee label cells
+    setText('lblName', d.name);
+    setText('lblDesignation', d.designation);
+    setText('lblPan', d.pan);
+    setText('lblEmpCode', d.empCode);
+    setText('lblAadhar', d.aadhar);
+    setText('lblOffice', d.office);
+
+    // Table headings (new view)
+    setText('lblParticulars', d.particulars);
+    setText('lblAmount', d.amount);
+    setText('lblResult', d.result);
+
+    // Rich html blocks
+    const aTd = document.getElementById('lblAIncomes');
+    if(aTd) aTd.innerHTML = d.aIncomesHtml;
+    const bTd = document.getElementById('lblBOther');
+    if(bTd) bTd.innerHTML = d.bOtherHtml;
+
+    // Self declaration text and labels
+    const s1 = document.getElementById('selfDeclTextOld');
+    const s2 = document.getElementById('selfDeclTextNew');
+    if(s1) s1.textContent = d.selfDeclText;
+    if(s2) s2.textContent = d.selfDeclText;
+    setText('lblSignEmp', d.signEmp);
+    setText('lblPlace', d.place.toUpperCase ? d.place.toUpperCase() : d.place);
+    setText('lblDate', d.date.toUpperCase ? d.date.toUpperCase() : d.date);
+    setText('lblPlace2', d.place);
+    setText('lblDate2', d.date);
+
+    // Special-rate note (if present)
+    // Keep dropdown value in sync
+    const sel = document.getElementById('languageSel');
+    if(sel && sel.value !== lang) sel.value = lang;
+
+    document.documentElement.lang = (lang === 'hi') ? 'hi' : 'en';
+
+    // Default helper text in inputs (only if unchanged)
+    const defaults = {
+      en: {name:'ENTER YOUR NAME', desig:'ENTER DESIGNATION', pan:'ENTER PAN NUMBER', emp:'ENTER EMPLOYEE CODE', aadhar:'ENTER YOUR AADHAAR NUMBER', office:'ENTER OFFICE/SCHOOL NAME'},
+      hi: {name:'अपना नाम लिखें', desig:'पद लिखें', pan:'पैन नंबर लिखें', emp:'कर्मचारी कोड लिखें', aadhar:'आधार नंबर लिखें', office:'कार्यालय/विद्यालय का नाम लिखें'}
+    };
+    const from = (lang==='hi') ? defaults.en : defaults.hi;
+    const to = defaults[lang==='hi'?'hi':'en'];
+    function swap(id, key){
+      const el=document.getElementById(id);
+      if(!el) return;
+      if(el.value && el.value.trim()===from[key]) el.value = to[key];
+    }
+    swap('empName','name');
+    swap('empDesig','desig');
+    swap('panNo','pan');
+    swap('empCode','emp');
+    swap('aadharNo','aadhar');
+    swap('officeName','office');
+
+  };
+
+  // Initialize based on dropdown
+  document.addEventListener('DOMContentLoaded', ()=>{
+    const sel = document.getElementById('languageSel');
+    const lang = sel ? sel.value : 'en';
+    window./* switchLanguage removed */(lang);
+  });
+})();
+
+function ensureMonthSplit(){
+  try{
+    // NEW REGIME
+    if(document.getElementById('new_28')){
+      const total = Number(document.getElementById('new_28').textContent.replace(/[^0-9]/g,'')) || 0;
+      const months = ['new_m_dec','new_m_jan','new_m_feb','new_m_mar'];
+      const part = Math.floor(total / months.length);
+      let rem = total - part * months.length;
+      months.forEach(id=>{
+        const el = document.getElementById(id);
+        if(el){ el.value = part + (rem>0?1:0); rem--; }
+      });
+    }
+    // OLD REGIME
+    if(document.getElementById('old_28')){
+      const total = Number(document.getElementById('old_28').textContent.replace(/[^0-9]/g,'')) || 0;
+      const months = ['old_m_dec','old_m_jan','old_m_feb','old_m_mar'];
+      const part = Math.floor(total / months.length);
+      let rem = total - part * months.length;
+      months.forEach(id=>{
+        const el = document.getElementById(id);
+        if(el){ el.value = part + (rem>0?1:0); rem--; }
+      });
+    }
+  }catch(e){}
+}
+</script>
+
+
+<script>
+(function(){
+  "use strict";
+  var EXPECTED = atob("Rk9STSBERVNJR05FRCBCWSBHVUxTSEFOIFRIQUtVUiBBU1NJU1RBTlQgR1JFRC0wMyBERU8gTkFSU0lOR0hQVVI=");
+  function norm(s){ return (s||"").replace(/\s+/g," ").trim().toUpperCase(); }
+  function getCreditEl(){ return document.getElementById("gt_credit"); }
+
+  function restoreCredit(){
+    var el = getCreditEl();
+    if(!el){
+      var footer = document.querySelector(".footerActions");
+      if(footer){
+        el = document.createElement("div");
+        el.className = "creditBlink";
+        el.id = "gt_credit";
+        el.setAttribute("data-gt","1");
+        el.textContent = EXPECTED;
+        footer.appendChild(el);
+      }
+    } else {
+      el.textContent = EXPECTED;
+    }
+  }
+
+  function verify(){
+    var el = getCreditEl();
+    if(!el) return false;
+    return norm(el.textContent) === norm(EXPECTED);
+  }
+
+  function lockDown(){
+    document.addEventListener("contextmenu", function(e){ e.preventDefault(); }, true);
+    document.addEventListener("keydown", function(e){
+      var k = (e.key||"").toLowerCase();
+      var ctrl = e.ctrlKey || e.metaKey;
+      if(ctrl && (k==="u" || k==="s" || k==="p" || k==="i" || k==="j" || k==="c")) {
+        e.preventDefault(); e.stopPropagation();
+      }
+      if(k==="f12") { e.preventDefault(); e.stopPropagation(); }
+    }, true);
+  }
+
+  function mutationGuard(){
+    var target = document.querySelector(".footerActions") || document.body;
+    if(!target || !window.MutationObserver) return;
+    var obs = new MutationObserver(function() {
+      if(!verify()) restoreCredit();
+    });
+    obs.observe(target, {childList:true, subtree:true, characterData:true});
+  }
+
+  function selfHealLoop(){
+    var badCount = 0;
+    setInterval(function(){
+      if(!verify()) {
+        badCount++;
+        restoreCredit();
+        if(badCount >= 3) {
+          try { alert("This file is protected. Unauthorized modification detected."); } catch(_e){}
+          location.reload();
+        }
+      } else {
+        badCount = 0;
+      }
+    }, 1500);
+  }
+
+  lockDown();
+  restoreCredit();
+  mutationGuard();
+  selfHealLoop();
+})();
+</script>
+
+</body>
+</html>
